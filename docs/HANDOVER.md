@@ -1,7 +1,7 @@
 # HANDOVER — EmbodiedAgent 双臂项目
 
 **交接日期**：2026-11-29（M2–M5 更新）
-**当前里程碑**：M1–M5 完成并有验收数据；M6 工具/提示/循环实现且有 2 次真实 DeepSeek 全流程成功（其中 1 次通过完整 L0–L3 confirmation）；M6 30–50 run 批量与 M7 待完成；T1/T2 展示视频已生成。
+**当前里程碑**：M1–M5 完成并有验收数据；M6 **30/30 完整门槛独立 run 注册并执行成功**；M7 封印 holdout 主结果/ Oracle/单臂/无协调四条件已完成（生成技能 91/100，Oracle 92/100）；剩余为完整消融矩阵/复现包；T1/T2 展示视频已生成。
 **仓库**：`/home/xiaomeng/code/EmbodiedAgent`（本地 git 仓库）
 **原稿**：[`TASKS.v1.single-arm.md`](../TASKS.v1.single-arm.md)；修订版：[`TASKS.md`](../TASKS.md)
 **新增文档**：[`M2_M5_IMPLEMENTATION.md`](M2_M5_IMPLEMENTATION.md)、[`M6_IMPLEMENTATION.md`](M6_IMPLEMENTATION.md)、[`EVALUATION.md`](EVALUATION.md)
@@ -12,7 +12,7 @@
 
 1. **先读** [`TASKS.md`](../TASKS.md) 的 §0（修订对照）、§1.2（范围/假设）、§3.2–§3.6（状态/DSL/TAMP/控制/安全）、§9.2–§9.3（M1–M7 与评测），以及 [`M2_M5_IMPLEMENTATION.md`](M2_M5_IMPLEMENTATION.md)（M2–M5 实现映射/偏差）和 [`EVALUATION.md`](EVALUATION.md)（预注册评测协议）。`docs/reviews/` 只是审阅背景，2026 文献引用需逐篇复核。
 2. **M1–M5 已完成到“代码 + 功能测试 + M5 验收”层**：双 Panda 场景/快照/谓词；臂索引 PDDL 域 + reachability 诊断 + finite-budget PDDLStream；力矩阻抗/相对雅可比/内力/QP + 15 原语 + 协调停机；DSL v2 编译/注册；L0–L2.5 + L3 feedback/confirmation；Oracle 技能；T2 持握+插孔。**M5 结果**：feedback 10/10（Wilson [0.722,1.000]），confirmation 24/24（Wilson [0.862,1.000]，SPRT 接受 H1，0 安全停机），单臂基线 0/50。**没有** M6 LLM 生成闭环、M7 holdout 统计跑批、视觉/真机/RL。
-3. **下一步是 M6 批量验收 + M7**：M6 的 `agent/tools.py`、prompts、生成/修正循环已实现，并完成两次真实 DeepSeek 全流程：完整 L0–L3（含 confirmation）run 生成 `bimanual_tray_carry` v0.1.2，3 次修订、¥0.0567、706.7 s、注册 d0002、执行成功；快速 partial 试点生成 `bimanual_cohoid_carry` v0.1.4（¥0.0605）。剩余是 30–50 次独立 run、诊断混淆矩阵。M7 用已封印 holdout 只跑一次。
+3. **M6/M7 主结果已完成，剩余消融与复现包**：M6 30 次独立进程、完整 L0–L3 confirmation 批量 **30/30 注册并执行成功**（平均 3.8 次修订，¥1.80，82 分钟，全部 state_hash 不变）。M7 封印 holdout 100 场景：生成 `bimanual_tray_carry` **91/100**（Wilson [0.838,0.952]）、Oracle **92/100**、单臂 **0/100**、无协调 **0/100**（McNemar p≈8.1e-28）。剩余：诊断混淆矩阵、M7 完整消融矩阵（顺序 vs 联合、无 L3、无持久化、检索/随机 DSL、LLM-DSL-无-TAMP、Code-as-Policies）、复现包。
 4. **视频**：[`artifacts/showcase_dual_arm.mp4`](../artifacts/showcase_dual_arm.mp4)（标题 + T1 成功 + T1 单臂失败 + T2 插孔）；单段视频 `t1_bimanual_carry_success.mp4`、`t1_single_arm_failure.mp4`、`t2_hold_and_insert.mp4`。生成命令：`MUJOCO_GL=glfw PYTHONPATH=src python3 scripts/render_demo.py --mode all`。
 5. **git**：EmbodiedAgent 已建立本地仓库并提交本轮 M2–M5 工作。原单臂文档已备份为 `TASKS.v1.single-arm.md`。
 6. **流程偏差**：holdout 在 M4 代码完成后（2026-11-29）才生成并 SHA256 封印，manifest 已记录；M6 不得读取，M7 只读一次。

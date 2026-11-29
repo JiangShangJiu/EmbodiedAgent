@@ -34,13 +34,19 @@ T2 hold-and-insert extension.  The single-arm v1 task book is preserved as
   SPRT/McNemar/Holm statistics, Oracle `bimanual_carry` + `handover`, sealed
   100-scene holdout.  T2 holds a suspended slotted receptacle with one arm while
   the other inserts a battery-like peg (23.9 mm depth, 0.4 mm lateral error).
-- **M6 agent loop (scaffold + real runs)**: `agent/tools.py` (eight §3.1
-  tools), deterministic diagnosis, DSL system prompt, bounded LLM loop and
-  DeepSeek client.  A real DeepSeek run diagnosed the tray skill gap, generated
-  `bimanual_tray_carry` v0.1.2, passed **full L0–L3 including confirmation
-  SPRT**, registered (`d0001→d0002`), replanned and executed successfully
-  (3 revisions, ¥0.0567, 706.7 s).  A faster partial-validation pilot also
-  succeeded with `bimanual_cohoid_carry` v0.1.4 (¥0.0605, 5 revisions).
+- **M6 agent loop (real runs)**: `agent/tools.py` (eight §3.1 tools),
+  deterministic diagnosis, DSL system prompt, bounded LLM loop and DeepSeek
+  client.  A **30-run acceptance batch** (independent processes, full L0–L3
+  confirmation) achieved **30/30 registered + 30/30 executed** (mean 3.8
+  revisions, 7.31M prompt tokens, **¥1.80** total, ~82 min).  A representative
+  full-gate run generated `bimanual_tray_carry` v0.1.2 and bumped
+  `d0001→d0002`; a fast partial pilot generated `bimanual_cohoid_carry`
+  v0.1.4.  See [`docs/M6_IMPLEMENTATION.md`](docs/M6_IMPLEMENTATION.md).
+- **M7 holdout reuse**: the M6-generated `bimanual_tray_carry` v0.1.2 scores
+  **91/100** on the sealed holdout (Wilson 95% [0.838, 0.952]; mirror 44/50,
+  non-mirror 47/50) vs **92/100** for the human Oracle, **0/100** single-arm
+  and **0/100** no-coordination (McNemar p≈8.1e-28 for both).  See
+  [`docs/EVALUATION.md`](docs/EVALUATION.md) §8.
 - **70 (M1–M5) + 12 (M6) = 82 tests** pass; see [`docs/M6_IMPLEMENTATION.md`](docs/M6_IMPLEMENTATION.md).
 - **Showcase videos**: [`artifacts/showcase_dual_arm.mp4`](artifacts/showcase_dual_arm.mp4)
   (title + T1 success + T1 single-arm failure + T2 insertion), plus the
@@ -79,6 +85,14 @@ MUJOCO_GL=glfw PYTHONPATH=src python3 scripts/render_demo.py --mode all
 PYTHONPATH=src python3 scripts/run_m6.py --mock
 # M6 real pilot (needs DEEPSEEK_API_KEY in the environment)
 bash -ic 'PYTHONPATH=src python3 scripts/run_m6.py --fast --runs 1'
+# M6 acceptance batch: 30 independent processes, 4 parallel, full L0–L3
+bash -ic 'PYTHONPATH=src python3 scripts/run_m6_batch.py --runs 30 --parallel 4'
+
+# M7 sealed holdout (run each condition once; --confirm-holdout is required)
+PYTHONPATH=src python3 scripts/eval_m7.py --condition generated --confirm-holdout
+PYTHONPATH=src python3 scripts/eval_m7.py --condition oracle --confirm-holdout
+PYTHONPATH=src python3 scripts/eval_m7.py --condition single-arm --confirm-holdout
+PYTHONPATH=src python3 scripts/eval_m7.py --condition no-coordination --confirm-holdout
 ```
 
 The default Menagerie path is configured in
@@ -93,8 +107,8 @@ The default Menagerie path is configured in
 | M3 coordination control + primitives | code complete, functional tests pass |
 | M4 DSL/compiler/registry | code complete, functional tests pass |
 | M5 Oracle + validation distribution | tooling complete, holdout sealed; acceptance numbers in `artifacts/eval_m5_*.json`; single-arm 50-scene baseline done (0/50) |
-| M6 LLM generation loop | tools/prompt/loop implemented; two real DeepSeek full-loop runs succeeded, one through full L0–L3 confirmation; 30–50-run acceptance batch pending |
-| M7 holdout reuse + evaluation | holdout sealed; evaluation/ablations not started |
+| M6 LLM generation loop | tools/prompt/loop implemented; **30/30 full-gate independent runs registered and executed** (mean 3.8 revisions, ¥1.80 total); two earlier real pilots also succeeded |
+| M7 holdout reuse + evaluation | main generated skill + Oracle + single-arm + no-coordination conditions complete (100 scenes each); full ablation matrix/reproduction package pending |
 
 ## Key documents
 
@@ -124,6 +138,8 @@ force/friction recalibration.
 2026-11-29, after M4 code completion; the manifest records this deviation.
 M6 must not read it; M7 runs it once and logs access.
 
-**Not implemented yet.** M6's 30–50-run acceptance batch and diagnosis
-confusion matrix, M7 (holdout/ablation statistics), oracle process/FS
-isolation, vision, real hardware, VLA/RL, full dynamic HQP.
+**Not implemented yet.** M6's diagnosis confusion matrix; the remaining M7
+ablation matrix (sequential vs coupled, no L3, no persistence, random/grid
+DSL, retrieval-only, LLM-DSL-without-TAMP, Code-as-Policies) and reproduction
+bundle; oracle process/FS isolation; vision, real hardware, VLA/RL, full
+dynamic HQP.

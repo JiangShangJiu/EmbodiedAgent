@@ -327,6 +327,8 @@ def validate_l2_rollout(
     use_tamp: bool = True,
     inject_fault_step: int | None = None,
     check_end_in_region: bool = False,
+    use_internal_force_control: bool = True,
+    use_rel_constraint: bool = True,
 ) -> L2Result:
     """Execute compiled skill on an isolated MuJoCo env and verify physical limits & contacts."""
     t0 = time.perf_counter()
@@ -432,6 +434,8 @@ def validate_l2_rollout(
         plan_steps,
         compiled_skills={compiled.skill.name: compiled},
         inject_fault_step=inject_fault_step,
+        use_internal_force_control=use_internal_force_control,
+        use_rel_constraint=use_rel_constraint,
     )
     # Also allow settling after final release/observe when testing end placement
     for _ in range(250):

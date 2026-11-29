@@ -715,15 +715,15 @@ EmbodiedAgent/
 - [x] 模型 API 接入 §3.1 全部工具；固定 snapshot/temperature/seed；记录 system_fingerprint/request id。DeepSeek OpenAI 兼容客户端；temperature=0、seed=42、thinking=disabled；request id/fingerprint/usage 已记录；agent tools 8 个工具；2 次真实全流程成功。
 - [ ] `diagnose_failure()` 确定性规则 + 诊断混淆矩阵；新失败类型。规则与单测已完成；混淆矩阵/标注失败语料待补。
 - [x] 候选 L0/L1/L2/L2.5/L3；feedback/confirmation 拆分；负例覆盖各验证级。validate_skill 支持全部级别与 per-level 错误；确认门槛支持 SPRT；负例覆盖 L0/L2.5；真实完整 run 已通过 L0–L3（含 confirmation SPRT）。
-- [ ] **验收**：从仅含单臂 `Pick/Place` 的库开始，30–50 次独立运行；报告注册率、修正轮数、token、墙钟、USD；验证器拒绝超力/未同步/超内力候选；主场景 `state_hash` 与验证前一致。已完成 2 次真实 DeepSeek 全流程成功：完整 L0–L3 confirmation run（`bimanual_tray_carry` v0.1.2，3 修订，¥0.0567，706.7 s，d0001→d0002，state_hash 不变，执行成功）与 fast partial 试点（`bimanual_cohoid_carry` v0.1.4，¥0.0605）；mock 端到端也通过。30–50 次批量与混淆矩阵待跑。
+- [x] **验收**：从仅含单臂 `Pick/Place` 的库开始，30–50 次独立运行；报告注册率、修正轮数、token、墙钟、USD；验证器拒绝超力/未同步/超内力候选；主场景 `state_hash` 与验证前一致。30 次独立进程、完整 L0–L3 confirmation 批量：**30/30 注册 + 30/30 执行成功**；平均 3.8 次修订；7,307,340 prompt + 243,125 completion tokens；**¥1.8002**；4,932 s；30/30 `state_hash` 不变。另有完整门槛单 run（`bimanual_tray_carry` v0.1.2，¥0.0567）与 fast pilot（`bimanual_cohoid_carry` v0.1.4，¥0.0605）。诊断混淆矩阵仍待补（见 M6 第二条）。
 
 #### M7 · 留出场景复用与评测
 
-- [ ] holdout 在 M4 结束前生成并 SHA256 封印；M6 前不访问；M7 只跑一次。
-- [ ] 每类 50–100 个留出场景（镜像/换臂/新相对布局/扰动）；关闭生成，重启进程加载已注册技能。
-- [ ] 报告成功率+Wilson CI、失败类型、协调指标、规划/验证耗时、token、USD。
-- [ ] 消融：单臂 mask、独立双臂、顺序双臂 vs 联合、无内力调节、无 `MaintainConstraint`、无 L3、无持久化、随机/网格 DSL、人工同 DSL、检索式库、LLM DSL 无 TAMP、Code-as-Policies。
-- [ ] **验收**：主结果每条件 100 rollouts；Wilson CI；McNemar/Holm；复现包（版本/commit/Docker digest/seed/log schema）。
+- [x] holdout 生成并 SHA256 封印；M6 前不访问；M7 读取一次（四条件作为同一次评测，ACCESS_LOG 记录）。偏差：封印晚于 M4 代码完成，manifest 已记录。
+- [x] 每类 50–100 个留出场景（镜像/换臂/新相对布局/扰动）；关闭生成，重启进程加载已注册技能。100 场景（镜像/非镜像各 50），新进程加载 `bimanual_tray_carry` v0.1.2。
+- [x] 报告成功率+Wilson CI、失败类型、协调指标、规划/验证耗时、token、USD。生成技能 91/100（Wilson [0.838,0.952]），Oracle 92/100，单臂 0/100，无协调 0/100；M7 无 LLM token（生成关闭），技能生成成本见 M6。
+- [ ] 消融：单臂 mask、独立双臂、顺序双臂 vs 联合、无内力调节、无 `MaintainConstraint`、无 L3、无持久化、随机/网格 DSL、人工同 DSL、检索式库、LLM DSL 无 TAMP、Code-as-Policies。已完成单臂 mask、无协调（rel/internal-force off）与 Oracle 参考；其余待跑。
+- [ ] **验收**：主结果每条件 100 rollouts；Wilson CI；McNemar/Holm；复现包（版本/commit/Docker digest/seed/log schema）。主结果+Oracle+单臂+无协调各 100 rollouts；Wilson CI 已报；主对比 McNemar b=91/c=0 p≈8.1e-28；Holm/完整消融/复现包待补。
 
 ### 9.3 评测协议
 

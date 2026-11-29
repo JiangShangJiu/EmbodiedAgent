@@ -33,5 +33,17 @@ MUJOCO_GL=glfw PYTHONPATH=src python3 scripts/render_demo.py --mode all
 | `m6_pilot4/20261129_175556_00/` | full event log (prompts/responses/tool calls), run summary and registry for that pilot |
 | `m6_full/` | full L0–L3 (including confirmation SPRT) real run when present |
 
-The holdout is **not** in this folder; it is sealed under `benchmarks/holdout/`
-and must remain unread until M7.
+## M6 acceptance batch and M7 holdout results
+
+| File | Content |
+| --- | --- |
+| `m6_batch/batch_summary.json` | 30 independent full-gate runs: 30/30 registered + executed, mean 3.8 revisions, ¥1.8002, 4,932 s; per-run rows |
+| `m7_generated.json` / `m7_generated_episodes.jsonl` | generated skill on 100 sealed holdout scenes: 91/100, Wilson [0.838,0.952], 3 safety stops |
+| `m7_oracle.json` / episodes | Oracle reference: 92/100 |
+| `m7_single_arm.json` / episodes | single-arm mask: 0/100 |
+| `m7_no_coordination.json` / episodes | no-coordination ablation: 0/100 |
+| `m7_*_episodes.jsonl` | per-scene rows with perturbation, result, failure type and metrics |
+
+The holdout is sealed under `benchmarks/holdout/`; access is recorded in
+`benchmarks/holdout/ACCESS_LOG.md`.  The sealed scenes/manifest were not
+modified.

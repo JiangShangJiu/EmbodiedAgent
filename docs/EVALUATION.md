@@ -77,6 +77,30 @@ randomisation (mass ±20%, friction ±30%, pose noise 5 mm, mirror).
   27 failures are payload slip; 23 are safety stops during the reach.  These
   are baseline failure modes, not Oracle safety violations.
 
+## 5b. M7 pre-registration (2026-11-29, before reading the holdout)
+
+- **Main condition:** the M6-generated, registered `bimanual_tray_carry`
+  v0.1.2 from the full-gate run
+  (`artifacts/m6_full/20261129_175950_00/registry`), loaded in a fresh
+  process with generation disabled.
+- **Reference:** human Oracle `bimanual_carry` (`benchmarks/oracle_skills/`).
+- **Baselines:** single-arm mask (right arm disabled) and a no-coordination
+  ablation of the generated skill (`use_rel_constraint=False`,
+  `use_internal_force_control=False`).
+- **Scenes:** all 100 sealed holdout scenes; mirror/non-mirror subgroups (50/50).
+- **Success:** the L2 `passed` predicate (InRegion + upright <5° + no safety
+  stop + force/contact limits).  **Known limitation:** the generated skill
+  terminates while co-holding (no `Release`), so `BothArmsAtRelease` from the
+  full task criterion is not met by design; this is reported explicitly.
+- **Statistics:** Wilson 95% CI and Clopper–Pearson safety upper bound.
+- **Access:** `scripts/eval_m7.py --confirm-holdout` verifies the SHA256 seal,
+  appends to `benchmarks/holdout/ACCESS_LOG.md`, and never modifies the sealed
+  scenes/manifest.  No tuning uses holdout results.
+- **Not run here:** the remaining ablation matrix (sequential vs coupled, no
+  L3, no persistence, random/grid DSL, retrieval-only, LLM-DSL-without-TAMP,
+  Code-as-Policies).  Those need separate systems/conditions and are listed as
+  open M7 work.
+
 ## 6. M7 acceptance (reuse)
 
 - Load registered skills in a fresh process, generation disabled.
@@ -94,3 +118,35 @@ randomisation (mass ±20%, friction ±30%, pose noise 5 mm, mirror).
 MuJoCo 3.4.0, Python 3.11, Menagerie Panda XML, `third_party/pddlstream`
 commit 2c7d6f5 (Fast Downward built under `downward/builds/release`).
 Every run records the scene/skill/domain version, seed tree, and state hash.
+
+## 8. M7 results (2026-11-29, sealed holdout)
+
+Protocol as pre-registered in §5b; generation disabled; the skill is loaded in
+a fresh process.  Manifest `dbc95a22…` (100 scenes, mirror 50 / non-mirror 50).
+
+| Condition | Success | Wilson 95% | Safety stops (CP 95 upper) | Mirror | Non-mirror | Mean episode |
+| --- | --- | --- | --- | --- | --- | --- |
+| Generated `bimanual_tray_carry` v0.1.2 | **91/100** | [0.838, 0.952] | 3 (0.0757) | 44/50 (0.88) | 47/50 (0.94) | 13.57 s |
+| Oracle `bimanual_carry` v0.1.0 | **92/100** | [0.850, 0.959] | 3 (0.0757) | 45/50 (0.90) | 47/50 (0.94) | 13.67 s |
+| Single-arm mask | **0/100** | [0, 0.037] | 50 | 0/50 | 0/50 | 1.52 s |
+| No-coordination ablation | **0/100** | [0, 0.037] | 97 | 0/50 | 0/50 | 6.19 s |
+
+- Generated-skill failure types: `safety_stop` 3, `execution_failure` 3,
+  `rel_pose_violation` 2, `end_not_in_region` 1.
+- Coordination metrics (generated): mean relative-pose error 7.39 mm, mean
+  internal force 31.20 N, min arm distance 0.083 m, max tilt 1.40°.
+- Paired McNemar exact: generated vs single-arm **b=91, c=0, p≈8.1e-28**;
+  generated vs no-coordination **b=91, c=0, p≈8.1e-28**; generated vs Oracle
+  b=0, c=1, p=1.0 (statistically indistinguishable).
+- M7 uses no LLM calls (generation off); the skill's M6 generation cost was
+  ¥0.0567 in the representative full-gate run.  Planning/validation wall time
+  is the per-episode time above.
+- **Limitation:** the generated skill terminates while co-holding (no
+  `Release`), so the full task's `BothArmsAtRelease` clause is not met; the
+  success column is the L2 `passed` predicate (InRegion + upright + safety +
+  force/contact).  The Oracle releases and meets the full clause.
+- Remaining M7 ablations (sequential vs coupled, no L3, no persistence,
+  random/grid DSL, retrieval-only, LLM-DSL-without-TAMP, Code-as-Policies,
+  McNemar/Holm across all conditions, reproduction bundle) are not run here.
+- Holdout access is recorded in `benchmarks/holdout/ACCESS_LOG.md`; the
+  sealed scenes/manifest were not modified.

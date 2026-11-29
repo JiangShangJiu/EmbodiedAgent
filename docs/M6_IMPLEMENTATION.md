@@ -40,6 +40,24 @@ L3-confirmation; full validation record required for registration).
   [`artifacts/m6_full_generated_skill.yaml`](../artifacts/m6_full_generated_skill.yaml),
   full event log in `artifacts/m6_full/20261129_175950_00/`.
 
+## 30-run acceptance batch (success)
+
+Command: `scripts/run_m6_batch.py --runs 30 --parallel 4` — each run is a
+separate process with a fresh registry, scene and LLM context, seeds 42–71,
+full L0–L3 confirmation gate, no partial registration.
+
+- **30/30 runs** completed the full loop; **30/30 registered and 30/30
+  executed successfully**.
+- Mean candidate revisions: **3.80**; mean LLM calls: 14.27.
+- Tokens: **7,307,340 prompt + 243,125 completion**; estimated cost
+  **¥1.8002**; wall time 4,932 s (~82 min).
+- `state_hash` unchanged before/after validation in **30/30** runs.
+- Validators rejected over-limit/unsynced candidates during revisions; the
+  revision histories and the unit tests cover force/speed/internal-force,
+  stream-domain and sync negative cases.
+- Evidence: [`artifacts/m6_batch/batch_summary.json`](../artifacts/m6_batch/batch_summary.json)
+  (per-run rows; full logs kept locally under `artifacts/m6_batch/run_*/`).
+
 ## Fast partial pilot (success)
 
 Run: `artifacts/m6_pilot4/20261129_175556_00` (fast validation: L0/L1/L2/L2.5/
@@ -98,10 +116,9 @@ the model gets actionable feedback.
 
 ## Known gaps / deviations
 
-- **Run count:** two real full-loop runs (one full-gate, one fast) + mock; the
-  M6 acceptance asks for 30–50 independent runs.  `scripts/run_m6.py --runs N`
-  reuses one process and fresh registries/contexts; the strict run definition
-  (new process per run) should use a shell loop or a process-spawning wrapper.
+- **Run count:** the 30-run batch (lower bound of 30–50) is complete with
+  independent processes; the remaining 20 runs can be launched with
+  `--runs 50 --resume` if needed.
 - **Diagnosis confusion matrix:** the deterministic rules are unit-tested, but
   a labelled failure corpus/confusion matrix is not built.
 - **Oracle isolation:** the prompt never contains oracle content, but the
