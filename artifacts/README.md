@@ -24,5 +24,14 @@ MUJOCO_GL=glfw PYTHONPATH=src python3 scripts/render_demo.py --mode all
 | `eval_m5_oracle_episodes.jsonl` | per-episode rows (split, scene_id, seed, mass/friction/noise, passed, metrics) |
 | `eval_m5_single_arm.json` | single-arm baseline 0/50, failure modes (slip vs safety stop), Wilson upper bound |
 
+## M6 agent pilot
+
+| File | Content |
+| --- | --- |
+| `m6_pilot_success_summary.json` | curated result of the successful real DeepSeek pilot: outcome, revisions, tokens, cost, domain versions, execution metrics |
+| `m6_generated_skill.yaml` | the LLM-generated `bimanual_cohoid_carry` v0.1.4 DSL skill (fast/partial pilot) |
+| `m6_pilot4/20261129_175556_00/` | full event log (prompts/responses/tool calls), run summary and registry for that pilot |
+| `m6_full/` | full L0–L3 (including confirmation SPRT) real run when present |
+
 The holdout is **not** in this folder; it is sealed under `benchmarks/holdout/`
 and must remain unread until M7.

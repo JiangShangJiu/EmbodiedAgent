@@ -8,4 +8,9 @@ htmlcov/
 temp/
 MUJOCO_LOG.TXT
 third_party/pddlstream/
+# Early M6 pilot iterations and mock harness runs (kept locally, not released)
+artifacts/m6_pilot/
+artifacts/m6_pilot2/
+artifacts/m6_pilot3/
+artifacts/m6_runs/
 

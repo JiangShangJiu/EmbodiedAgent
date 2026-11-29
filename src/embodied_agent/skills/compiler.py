@@ -146,6 +146,32 @@ class StaticCompiler:
                         out.append(
                             Diagnostic("error", "unbound_param", f"stream {stream.name}: {a!r} is unbound")
                         )
+            stream_scope = set(stream.inputs) | set(stream.outputs) | {"left", "right"}
+            for atom in stream.domain:
+                spec = PREDICATE_SPECS.get(atom.pred)
+                if spec is not None and spec.kind in (
+                    PredicateKind.FLUENT,
+                    PredicateKind.STREAM_CERTIFIED,
+                ):
+                    out.append(
+                        Diagnostic(
+                            "error",
+                            "stream_domain_kind",
+                            f"stream {stream.name}: domain predicate {atom.pred!r} "
+                            "must be a static type fact (Pose/Movable/BimanualCapable/"
+                            "Grasp/Region/Arm), not a fluent or certified fact",
+                        )
+                    )
+                for a in atom.args:
+                    if a not in stream_scope:
+                        out.append(
+                            Diagnostic(
+                                "error",
+                                "stream_domain_unbound",
+                                f"stream {stream.name}: domain variable {a!r} is not in "
+                                "inputs/outputs",
+                            )
+                        )
 
         pre_args = {a for atom in skill.preconditions for a in atom.args if a in params}
         stream_out_args = {a for s in skill.streams for a in s.outputs}
@@ -182,6 +208,34 @@ class StaticCompiler:
                 out.append(
                     Diagnostic("error", "unsynced_bimanual", f"execution[{i}] BimanualMove requires maintain or relative_pose")
                 )
+            if call.primitive in ("Cohold", "BimanualMove"):
+                targets = call.targets if isinstance(call.targets, dict) else {}
+                if not (targets.get("left") and targets.get("right")):
+                    out.append(
+                        Diagnostic(
+                            "error",
+                            "primitive_missing_field",
+                            f"execution[{i}] {call.primitive} requires targets {{left, right}}",
+                        )
+                    )
+            if call.primitive == "Cohold" and call.relative_pose is None:
+                out.append(
+                    Diagnostic(
+                        "error",
+                        "primitive_missing_field",
+                        f"execution[{i}] Cohold requires relative_pose: rel",
+                    )
+                )
+            if call.primitive == "BimanualMove" and isinstance(call.maintain, dict):
+                if "rel" in call.maintain and "value" not in call.maintain:
+                    out.append(
+                        Diagnostic(
+                            "error",
+                            "primitive_missing_field",
+                            f"execution[{i}] BimanualMove maintain must use "
+                            "{{constraint: relative_pose, value: rel, tol: ...}}",
+                        )
+                    )
             for field_name in ("target", "targets", "offset", "relative_pose", "maintain", "direction"):
                 val = getattr(call, field_name, None)
                 if val is None:

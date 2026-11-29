@@ -1,10 +1,10 @@
 # HANDOVER — EmbodiedAgent 双臂项目
 
 **交接日期**：2026-11-29（M2–M5 更新）
-**当前里程碑**：M1–M5 代码与功能测试完成（70 tests）；M5 Oracle 验收跑批与 M6/M7 待完成；T1/T2 展示视频已生成。
+**当前里程碑**：M1–M5 完成并有验收数据；M6 工具/提示/循环实现且有 2 次真实 DeepSeek 全流程成功（其中 1 次通过完整 L0–L3 confirmation）；M6 30–50 run 批量与 M7 待完成；T1/T2 展示视频已生成。
 **仓库**：`/home/xiaomeng/code/EmbodiedAgent`（本地 git 仓库）
 **原稿**：[`TASKS.v1.single-arm.md`](../TASKS.v1.single-arm.md)；修订版：[`TASKS.md`](../TASKS.md)
-**新增文档**：[`M2_M5_IMPLEMENTATION.md`](M2_M5_IMPLEMENTATION.md)、[`EVALUATION.md`](EVALUATION.md)
+**新增文档**：[`M2_M5_IMPLEMENTATION.md`](M2_M5_IMPLEMENTATION.md)、[`M6_IMPLEMENTATION.md`](M6_IMPLEMENTATION.md)、[`EVALUATION.md`](EVALUATION.md)
 
 ---
 
@@ -12,7 +12,7 @@
 
 1. **先读** [`TASKS.md`](../TASKS.md) 的 §0（修订对照）、§1.2（范围/假设）、§3.2–§3.6（状态/DSL/TAMP/控制/安全）、§9.2–§9.3（M1–M7 与评测），以及 [`M2_M5_IMPLEMENTATION.md`](M2_M5_IMPLEMENTATION.md)（M2–M5 实现映射/偏差）和 [`EVALUATION.md`](EVALUATION.md)（预注册评测协议）。`docs/reviews/` 只是审阅背景，2026 文献引用需逐篇复核。
 2. **M1–M5 已完成到“代码 + 功能测试 + M5 验收”层**：双 Panda 场景/快照/谓词；臂索引 PDDL 域 + reachability 诊断 + finite-budget PDDLStream；力矩阻抗/相对雅可比/内力/QP + 15 原语 + 协调停机；DSL v2 编译/注册；L0–L2.5 + L3 feedback/confirmation；Oracle 技能；T2 持握+插孔。**M5 结果**：feedback 10/10（Wilson [0.722,1.000]），confirmation 24/24（Wilson [0.862,1.000]，SPRT 接受 H1，0 安全停机），单臂基线 0/50。**没有** M6 LLM 生成闭环、M7 holdout 统计跑批、视觉/真机/RL。
-3. **下一步是 M6**：`agent/tools.py`（get_world_state/get_available_skills/plan_task/execute_plan/diagnose_failure/generate_skill/validate_skill/register_skill）、prompts、生成/修正循环；LLM 用固定 snapshot/temperature/seed，并记录 request id。M7 用已封印 holdout 只跑一次。
+3. **下一步是 M6 批量验收 + M7**：M6 的 `agent/tools.py`、prompts、生成/修正循环已实现，并完成两次真实 DeepSeek 全流程：完整 L0–L3（含 confirmation）run 生成 `bimanual_tray_carry` v0.1.2，3 次修订、¥0.0567、706.7 s、注册 d0002、执行成功；快速 partial 试点生成 `bimanual_cohoid_carry` v0.1.4（¥0.0605）。剩余是 30–50 次独立 run、诊断混淆矩阵。M7 用已封印 holdout 只跑一次。
 4. **视频**：[`artifacts/showcase_dual_arm.mp4`](../artifacts/showcase_dual_arm.mp4)（标题 + T1 成功 + T1 单臂失败 + T2 插孔）；单段视频 `t1_bimanual_carry_success.mp4`、`t1_single_arm_failure.mp4`、`t2_hold_and_insert.mp4`。生成命令：`MUJOCO_GL=glfw PYTHONPATH=src python3 scripts/render_demo.py --mode all`。
 5. **git**：EmbodiedAgent 已建立本地仓库并提交本轮 M2–M5 工作。原单臂文档已备份为 `TASKS.v1.single-arm.md`。
 6. **流程偏差**：holdout 在 M4 代码完成后（2026-11-29）才生成并 SHA256 封印，manifest 已记录；M6 不得读取，M7 只读一次。
@@ -45,8 +45,9 @@
 ## 2. 仓库地图
 
 > M2–M5 已填充 `planning/`、`control/`、`validation/`、`execution/` 与
-> `benchmarks/holdout/`；`agent/` 仍为空（M6）。完整模块映射见
-> [`M2_M5_IMPLEMENTATION.md`](M2_M5_IMPLEMENTATION.md)。下图为 M1 时期的原始地图。
+> `benchmarks/holdout/`；`agent/` 已实现 M6 工具/诊断/prompts/LLM loop。完整模块映射见
+> [`M2_M5_IMPLEMENTATION.md`](M2_M5_IMPLEMENTATION.md) 与
+> [`M6_IMPLEMENTATION.md`](M6_IMPLEMENTATION.md)。下图为 M1 时期的原始地图。
 
 ```text
 EmbodiedAgent/
@@ -139,8 +140,10 @@ python3 -m pip install -e ".[dev]"
 | DSL v2 + 安全加载 + L0 编译 | `skills/schema.py`、`loader.py`、`compiler.py`、`samplers.py` | `test_skill_schema.py` |
 | 注册表状态机 | `skills/registry.py` | `test_registry.py` |
 
-**当前测试结果**：`70 passed`；smoke 输出 `PASS`。M2–M5 的新模块与测试见
-[`M2_M5_IMPLEMENTATION.md`](M2_M5_IMPLEMENTATION.md)。
+**当前测试结果**：M1–M5 为 `70 passed`；加入 M6 的 diagnosis/tools/loop 测试后共
+`82 passed`（最终回归命令见 README）。M2–M5 的新模块见
+[`M2_M5_IMPLEMENTATION.md`](M2_M5_IMPLEMENTATION.md)，M6 见
+[`M6_IMPLEMENTATION.md`](M6_IMPLEMENTATION.md)。
 
 **M1 的已知偏差（不要当成已完成）**：
 
@@ -376,7 +379,7 @@ python3 -m pip install -e ".[dev]"
 ## 11. 交接验收清单（接手人第一天）
 
 - [ ] 读 `TASKS.md` §0/§1.2/§3/§9、本文件、`M2_M5_IMPLEMENTATION.md`、`EVALUATION.md`。
-- [ ] `PYTHONPATH=src pytest -q` → 70 passed。
+- [ ] `PYTHONPATH=src pytest -q` → 82 passed（含 M6 测试）。
 - [ ] `PYTHONPATH=src python scripts/smoke_m1.py` → PASS。
 - [ ] 看 `artifacts/showcase_dual_arm.mp4`（T1 成功/单臂失败/T2 插孔）与 M1 管线视频。
 - [ ] `MUJOCO_GL=glfw ... render_demo.py --mode all` 能重新生成视频。

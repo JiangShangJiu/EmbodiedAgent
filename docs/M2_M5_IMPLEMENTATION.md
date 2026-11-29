@@ -7,7 +7,7 @@ M2–M5 work implemented after the M1 handover.
 ## Run
 
 ```bash
-PYTHONPATH=src python3 -m pytest -q          # 70 tests
+PYTHONPATH=src python3 -m pytest -q          # 70 at M2–M5 completion; 82 with M6 tests
 PYTHONPATH=src python3 scripts/smoke_m1.py   # PASS
 PYTHONPATH=src python3 scripts/eval_m5.py --n-feedback 10 --n-confirmation 100 --use-sprt
 PYTHONPATH=src python3 scripts/seal_holdout.py --verify

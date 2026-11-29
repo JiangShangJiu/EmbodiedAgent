@@ -1,0 +1,414 @@
+skill:
+  schema_version: '2.0'
+  name: bimanual_tray_carry
+  version: 0.1.1
+  description: 'Two-arm co-holding carry: grasp the tray with both arms, co-hold it
+    with a maintained relative pose, and transport it to the goal pose (InRegion follows
+    from AtPose + Contained).'
+  scope:
+    object_kinds:
+    - tray
+    arms:
+    - left
+    - right
+  arms:
+    mode: both
+    roles:
+      left: coholder_left
+      right: coholder_right
+  load_share:
+    left: 0.5
+    right: 0.5
+  sync: null
+  handover: null
+  parameters:
+  - name: o
+    type: movable
+  - name: p_start
+    type: pose
+  - name: p_goal
+    type: pose
+  - name: g_left
+    type: grasp
+  - name: g_right
+    type: grasp
+  - name: rel
+    type: relative_pose
+  - name: traj_left
+    type: trajectory
+  - name: traj_right
+    type: trajectory
+  preconditions:
+  - pred: Movable
+    args:
+    - o
+  - pred: BimanualCapable
+    args:
+    - o
+  - pred: AtPose
+    args:
+    - o
+    - p_start
+  - pred: HandEmpty
+    args:
+    - left
+  - pred: HandEmpty
+    args:
+    - right
+  - pred: BimanualGraspable
+    args:
+    - o
+    - g_left
+    - g_right
+  - pred: CoholdFeasible
+    args:
+    - o
+    - g_left
+    - g_right
+    - rel
+  - pred: DualArmMotion
+    args:
+    - traj_left
+    - traj_right
+  effects:
+    add:
+    - pred: CoHolding
+      args:
+      - o
+      - left
+      - right
+      - g_left
+      - g_right
+    - pred: AtPose
+      args:
+      - o
+      - p_goal
+    del:
+    - pred: AtPose
+      args:
+      - o
+      - p_start
+    - pred: HandEmpty
+      args:
+      - left
+    - pred: HandEmpty
+      args:
+      - right
+  streams:
+  - name: plan-bimanual-carry
+    domain:
+    - pred: Movable
+      args:
+      - o
+    - pred: BimanualCapable
+      args:
+      - o
+    - pred: Pose
+      args:
+      - o
+      - p_start
+    - pred: Pose
+      args:
+      - o
+      - p_goal
+    inputs:
+    - o
+    - p_start
+    - p_goal
+    outputs:
+    - g_left
+    - g_right
+    - rel
+    - traj_left
+    - traj_right
+    certified:
+    - pred: BimanualGraspable
+      args:
+      - o
+      - g_left
+      - g_right
+    - pred: CoholdFeasible
+      args:
+      - o
+      - g_left
+      - g_right
+      - rel
+    - pred: DualArmMotion
+      args:
+      - traj_left
+      - traj_right
+    sampler: bimanual_contact_carry
+    params:
+      approach: near_side
+      contact_height_ratio: 0.5
+      max_segment_m: 0.1
+      sync_tolerance_ms: 20.0
+      load_share:
+        left: 0.5
+        right: 0.5
+  execution:
+  - primitive: MoveToPose
+    arms:
+    - left
+    frame: world
+    target:
+      op: pre_grasp
+      args:
+      - g_left
+    targets: null
+    offset: null
+    relative_pose: null
+    internal_force_n: null
+    maintain: null
+    clearance_m: 0.03
+    max_speed_m_s: null
+    direction: null
+    force_threshold: null
+    max_force_n: null
+    mode: null
+    wrench: null
+    constraint: null
+    duration_s: null
+    sync: null
+    load_share: null
+    handover: null
+    stiffness:
+      translation:
+      - 800.0
+      - 800.0
+      - 400.0
+      rotation:
+      - 50.0
+      - 50.0
+      - 50.0
+    timeout_s: 8.0
+  - primitive: MoveToPose
+    arms:
+    - right
+    frame: world
+    target:
+      op: pre_grasp
+      args:
+      - g_right
+    targets: null
+    offset: null
+    relative_pose: null
+    internal_force_n: null
+    maintain: null
+    clearance_m: 0.03
+    max_speed_m_s: null
+    direction: null
+    force_threshold: null
+    max_force_n: null
+    mode: null
+    wrench: null
+    constraint: null
+    duration_s: null
+    sync: null
+    load_share: null
+    handover: null
+    stiffness:
+      translation:
+      - 800.0
+      - 800.0
+      - 400.0
+      rotation:
+      - 50.0
+      - 50.0
+      - 50.0
+    timeout_s: 8.0
+  - primitive: Cohold
+    arms:
+    - left
+    - right
+    frame: object
+    target: null
+    targets:
+      left: g_left
+      right: g_right
+    offset: null
+    relative_pose: rel
+    internal_force_n: 35.0
+    maintain: null
+    clearance_m: null
+    max_speed_m_s: null
+    direction: null
+    force_threshold: null
+    max_force_n: null
+    mode: null
+    wrench: null
+    constraint: null
+    duration_s: null
+    sync: null
+    load_share: null
+    handover: null
+    stiffness:
+      translation:
+      - 800.0
+      - 800.0
+      - 400.0
+      rotation:
+      - 50.0
+      - 50.0
+      - 50.0
+    timeout_s: 10.0
+  - primitive: BimanualMove
+    arms:
+    - left
+    - right
+    frame: world
+    target: null
+    targets:
+      left: traj_left
+      right: traj_right
+    offset: null
+    relative_pose: null
+    internal_force_n: null
+    maintain:
+      constraint: relative_pose
+      value: rel
+      tol:
+        position_m: 0.01
+        orientation_deg: 5.0
+    clearance_m: null
+    max_speed_m_s: 0.15
+    direction: null
+    force_threshold: null
+    max_force_n: null
+    mode: null
+    wrench: null
+    constraint: null
+    duration_s: null
+    sync: null
+    load_share: null
+    handover: null
+    stiffness:
+      translation:
+      - 800.0
+      - 800.0
+      - 400.0
+      rotation:
+      - 50.0
+      - 50.0
+      - 50.0
+    timeout_s: 20.0
+  - primitive: Release
+    arms:
+    - left
+    - right
+    frame: world
+    target: null
+    targets: null
+    offset: null
+    relative_pose: null
+    internal_force_n: null
+    maintain: null
+    clearance_m: null
+    max_speed_m_s: null
+    direction: null
+    force_threshold: null
+    max_force_n: null
+    mode: null
+    wrench: null
+    constraint: null
+    duration_s: null
+    sync: null
+    load_share: null
+    handover: null
+    stiffness: null
+    timeout_s: 3.0
+  - primitive: Observe
+    arms:
+    - left
+    - right
+    frame: world
+    target: null
+    targets: null
+    offset: null
+    relative_pose: null
+    internal_force_n: null
+    maintain: null
+    clearance_m: null
+    max_speed_m_s: null
+    direction: null
+    force_threshold: null
+    max_force_n: null
+    mode: null
+    wrench: null
+    constraint: null
+    duration_s: null
+    sync: null
+    load_share: null
+    handover: null
+    stiffness: null
+    timeout_s: 2.0
+  validation:
+    static:
+    - schema
+    - types
+    - predicates
+    - arms_bound
+    - sync_declared
+    - load_share_sums_to_one
+    - limits_within_global
+    geometric:
+    - ik_both
+    - closed_chain_ik
+    - arm_arm_collision
+    - path_collision
+    - swept_object_collision
+    - allowed_contacts
+    physical:
+      allowed_contacts:
+      - - left_left_finger
+        - o
+      - - left_right_finger
+        - o
+      - - right_left_finger
+        - o
+      - - right_right_finger
+        - o
+      - - o
+        - table
+      max_force_n: 45.0
+      sync_tolerance_ms: 20.0
+      internal_force_n:
+        min: 30.0
+        max: 45.0
+    effect:
+      checks:
+      - pred: CoHolding
+        args:
+        - o
+        - left
+        - right
+        - g_left
+        - g_right
+        position_tol_m: 0.005
+        orientation_tol_deg: 5.0
+      - pred: AtPose
+        args:
+        - o
+        - p_goal
+        position_tol_m: 0.005
+        orientation_tol_deg: 5.0
+      - pred: AtPose
+        args:
+        - o
+        - p_start
+        position_tol_m: 0.005
+        orientation_tol_deg: 5.0
+      - pred: HandEmpty
+        args:
+        - left
+        position_tol_m: 0.005
+        orientation_tol_deg: 5.0
+      - pred: HandEmpty
+        args:
+        - right
+        position_tol_m: 0.005
+        orientation_tol_deg: 5.0
+      coverage:
+      - CoHolding
+      - AtPose
+      - HandEmpty

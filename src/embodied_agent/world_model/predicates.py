@@ -55,6 +55,8 @@ PREDICATE_SPECS: dict[str, PredicateSpec] = {
     "BimanualCapable": PredicateSpec("BimanualCapable", 1, PredicateKind.STATIC, False, "two-arm geometric capability"),
     "Arm": PredicateSpec("Arm", 1, PredicateKind.STATIC, False, "arm type guard"),
     "Movable": PredicateSpec("Movable", 1, PredicateKind.STATIC, False, "movable object type guard"),
+    "Region": PredicateSpec("Region", 1, PredicateKind.STATIC, False, "region type guard"),
+    "Surface": PredicateSpec("Surface", 1, PredicateKind.STATIC, False, "surface type guard"),
     "RelPose": PredicateSpec("RelPose", 1, PredicateKind.STATIC, False, "relative pose type guard"),
     "BimanualGraspable": PredicateSpec("BimanualGraspable", 3, PredicateKind.STREAM_CERTIFIED, False, "bimanual grasp certificate"),
     "Contained": PredicateSpec("Contained", 3, PredicateKind.STREAM_CERTIFIED, False, "pose contained in region"),

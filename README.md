@@ -34,7 +34,14 @@ T2 hold-and-insert extension.  The single-arm v1 task book is preserved as
   SPRT/McNemar/Holm statistics, Oracle `bimanual_carry` + `handover`, sealed
   100-scene holdout.  T2 holds a suspended slotted receptacle with one arm while
   the other inserts a battery-like peg (23.9 mm depth, 0.4 mm lateral error).
-- **70 tests** pass (`PYTHONPATH=src python3 -m pytest -q`).
+- **M6 agent loop (scaffold + real runs)**: `agent/tools.py` (eight §3.1
+  tools), deterministic diagnosis, DSL system prompt, bounded LLM loop and
+  DeepSeek client.  A real DeepSeek run diagnosed the tray skill gap, generated
+  `bimanual_tray_carry` v0.1.2, passed **full L0–L3 including confirmation
+  SPRT**, registered (`d0001→d0002`), replanned and executed successfully
+  (3 revisions, ¥0.0567, 706.7 s).  A faster partial-validation pilot also
+  succeeded with `bimanual_cohoid_carry` v0.1.4 (¥0.0605, 5 revisions).
+- **70 (M1–M5) + 12 (M6) = 82 tests** pass; see [`docs/M6_IMPLEMENTATION.md`](docs/M6_IMPLEMENTATION.md).
 - **Showcase videos**: [`artifacts/showcase_dual_arm.mp4`](artifacts/showcase_dual_arm.mp4)
   (title + T1 success + T1 single-arm failure + T2 insertion), plus the
   individual T1/T2 clips.
@@ -54,7 +61,7 @@ T2 hold-and-insert extension.  The single-arm v1 task book is preserved as
 
 ```bash
 python3 -m pip install -e ".[dev]"     # optional editable install
-PYTHONPATH=src python3 -m pytest -q    # 70 tests
+PYTHONPATH=src python3 -m pytest -q    # 82 tests
 PYTHONPATH=src python3 scripts/smoke_m1.py
 
 # M5 Oracle acceptance (feedback 10 + SPRT confirmation, max 100)
@@ -67,6 +74,11 @@ PYTHONPATH=src python3 scripts/seal_holdout.py --verify
 
 # Showcase videos (MUJOCO_GL=glfw; xvfb-run if headless)
 MUJOCO_GL=glfw PYTHONPATH=src python3 scripts/render_demo.py --mode all
+
+# M6 agent: deterministic harness smoke (no API)
+PYTHONPATH=src python3 scripts/run_m6.py --mock
+# M6 real pilot (needs DEEPSEEK_API_KEY in the environment)
+bash -ic 'PYTHONPATH=src python3 scripts/run_m6.py --fast --runs 1'
 ```
 
 The default Menagerie path is configured in
@@ -80,8 +92,8 @@ The default Menagerie path is configured in
 | M2 TAMP baseline + single-arm counterfactual | code complete, functional tests pass |
 | M3 coordination control + primitives | code complete, functional tests pass |
 | M4 DSL/compiler/registry | code complete, functional tests pass |
-| M5 Oracle + validation distribution | tooling complete, holdout sealed; acceptance numbers in `artifacts/eval_m5_*.json`; single-arm 50-scene baseline follow-up |
-| M6 LLM generation loop | not started |
+| M5 Oracle + validation distribution | tooling complete, holdout sealed; acceptance numbers in `artifacts/eval_m5_*.json`; single-arm 50-scene baseline done (0/50) |
+| M6 LLM generation loop | tools/prompt/loop implemented; two real DeepSeek full-loop runs succeeded, one through full L0–L3 confirmation; 30–50-run acceptance batch pending |
 | M7 holdout reuse + evaluation | holdout sealed; evaluation/ablations not started |
 
 ## Key documents
@@ -91,6 +103,7 @@ The default Menagerie path is configured in
 - [`docs/HANDOVER.md`](docs/HANDOVER.md) — current handover status and gotchas.
 - [`docs/M1_IMPLEMENTATION.md`](docs/M1_IMPLEMENTATION.md) — M1 mapping.
 - [`docs/M2_M5_IMPLEMENTATION.md`](docs/M2_M5_IMPLEMENTATION.md) — M2–M5 mapping, deviations, T2 proxies.
+- [`docs/M6_IMPLEMENTATION.md`](docs/M6_IMPLEMENTATION.md) — M6 tools/prompt/loop, real pilot results, gaps.
 - [`docs/EVALUATION.md`](docs/EVALUATION.md) — pre-registered M5–M7 protocol, splits, statistics, holdout seal.
 - [`docs/reviews/`](docs/reviews/) — raw single-arm/dual-arm review reports (2026 citations need re-checking).
 - [`benchmarks/holdout/manifest.json`](benchmarks/holdout/manifest.json) — sealed holdout hash and metadata.
@@ -111,5 +124,6 @@ force/friction recalibration.
 2026-11-29, after M4 code completion; the manifest records this deviation.
 M6 must not read it; M7 runs it once and logs access.
 
-**Not implemented yet.** M6 (LLM tool loop and skill generation), M7
-(holdout/ablation statistics), vision, real hardware, VLA/RL, full dynamic HQP.
+**Not implemented yet.** M6's 30–50-run acceptance batch and diagnosis
+confusion matrix, M7 (holdout/ablation statistics), oracle process/FS
+isolation, vision, real hardware, VLA/RL, full dynamic HQP.

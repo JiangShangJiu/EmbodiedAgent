@@ -1,0 +1,487 @@
+{
+  "runs": 1,
+  "success": 1,
+  "registered": 1,
+  "execution_success": 1,
+  "mean_revisions": 5.0,
+  "mean_llm_calls": 16.0,
+  "total_prompt_tokens": 229621,
+  "total_completion_tokens": 9655,
+  "total_cost_cny": 0.06051236,
+  "mock": false,
+  "validation_levels": [
+    "l0",
+    "l1",
+    "l2",
+    "l2.5",
+    "l3-feedback"
+  ],
+  "rows": [
+    {
+      "outcome": "success",
+      "tool_events": [
+        {
+          "step": 0,
+          "name": "get_world_state",
+          "ok": true
+        },
+        {
+          "step": 0,
+          "name": "get_available_skills",
+          "ok": true
+        },
+        {
+          "step": 1,
+          "name": "plan_task",
+          "ok": false
+        },
+        {
+          "step": 2,
+          "name": "diagnose_failure",
+          "ok": true
+        },
+        {
+          "step": 3,
+          "name": "generate_skill",
+          "ok": false
+        },
+        {
+          "step": 4,
+          "name": "generate_skill",
+          "ok": false
+        },
+        {
+          "step": 5,
+          "name": "generate_skill",
+          "ok": true
+        },
+        {
+          "step": 6,
+          "name": "validate_skill",
+          "ok": false
+        },
+        {
+          "step": 7,
+          "name": "generate_skill",
+          "ok": true
+        },
+        {
+          "step": 8,
+          "name": "validate_skill",
+          "ok": false
+        },
+        {
+          "step": 9,
+          "name": "generate_skill",
+          "ok": true
+        },
+        {
+          "step": 10,
+          "name": "validate_skill",
+          "ok": true
+        },
+        {
+          "step": 11,
+          "name": "register_skill",
+          "ok": true
+        },
+        {
+          "step": 12,
+          "name": "plan_task",
+          "ok": true
+        },
+        {
+          "step": 13,
+          "name": "execute_plan",
+          "ok": true
+        },
+        {
+          "step": 14,
+          "name": "get_world_state",
+          "ok": true
+        }
+      ],
+      "llm_calls": 16,
+      "tool_calls": 16,
+      "revisions": 5,
+      "prompt_tokens": 229621,
+      "completion_tokens": 9655,
+      "cost_cny": 0.06051236,
+      "request_ids": [
+        "242102fa-e632-47e1-9f0f-e84000544492",
+        "be840d02-1c11-4119-a11e-92ed6565ffda",
+        "a3f0ccee-82b1-4677-a71b-2077d6b70177",
+        "93e5ea8f-caa0-408c-89c9-27d158f7e819",
+        "83b17bfa-46c7-4f2f-a1b8-fe8089ca6f59",
+        "e45a4ddf-dd57-4c57-8b34-4b9c6f15793a",
+        "e860b15f-3973-4a3b-acff-d7e0f3b8d407",
+        "0e712528-2562-4e54-9e4d-8220c770be87",
+        "f17c2705-a313-4c56-bbdc-376d3e80a136",
+        "79fc4aab-1b09-4997-89a2-54e8824509a1",
+        "774db171-b9bf-434d-be14-bb2f4eff0109",
+        "b556a35d-c1a7-4756-80b0-2d988ad0a0c6",
+        "e6600401-5df8-485b-9f6d-691b94fb9e23",
+        "90cbd5c0-1edc-4781-a01e-cbfffdc792e0",
+        "bf6ffcc5-6085-42d3-b978-9d2145888162",
+        "ccaa1070-46ef-4b3b-be4f-f629a3440927"
+      ],
+      "started_at": "2026-11-29T17:55:57+0800",
+      "finished_at": "2026-11-29T17:59:22+0800",
+      "wall_time_s": 204.6509096622467,
+      "error": "",
+      "final_text": "## Final answer\n\n**Outcome: SUCCESS.** The tray was carried from `[0.0, −0.22, 0.765]` to `[−0.0002, 0.0001, 0.7605]` (goal pose `[0, 0, 0.761]`, position error ≈ 0.5 mm, orientation error ≈ 0.14°), with both arms still co-holding it. No safety stops, no replan required.\n\n**Diagnosis (deterministic).** `plan_task` in d0001 returned `symbolic_unreachable` with a non-empty `proof_chain` whose leaf is `Graspable(tray) is false in initial state` — the only achievers of `Holding`/`AtPose` are single-arm `pick`/`place`, and the tray is `graspable: false` but `bimanual_graspable: true`. `diagnose_failure` classified this as **skill_gap → generate_skill**. No timeout or sampling failure was involved.\n\n**Skill synthesized:** `bimanual_cohoid_carry` v0.1.4 (DSL v2, `arms.mode: both`, load_share 0.5/0.5)\n- One sampler stream `plan-bimanual-carry` (domain: `Movable/BimanualCapable/Pose(o,p_start)/Pose(o,p_goal)`; outputs `g_left,g_right,rel,traj_left,traj_right`; certified `BimanualGraspable/CoholdFeasible/DualArmMotion`; sampler `bimanual_contact_carry`).\n- Execution: two free-space `MoveToPose` pre-grasps (0.03 m clearance) → `Cohold` (internal force 35 N) → `BimanualMove` (0.15 m/s, maintain `relative_pose` tol 10 mm/5°) → `Observe`.\n- Effects: add `CoHolding`, `AtPose(o,p_goal)`; del `AtPose(o,p_start)`, `HandEmpty(left/right)`; coverage lists all three predicates.\n\n**Revision history (4 candidates, within the 5 budget):**\n1. v0.1.0 — L0 schema error: `load_share` not permitted inside `validation.physical` (top-level only).\n2. v0.1.1 — L0 error: effect coverage missing `HandEmpty` (every add/del predicate needs a check).\n3. v0.1.2 — L0/L1/L2 passed; **L2.5 failed** `effect_CoHolding_false_after_execution` because the trailing `Release` destroyed co-holding before effect verification.\n4. v0.1.3 — moved `Observe` before `Release`; still failed L2.5 (release still in the trace).\n5. v0.1.4 — removed `Release` so the skill terminates while co-holding (matching its declared effects). **All requested levels passed.**\n\n**Validation summary (v0.1.4, requested levels L0, L1, L2, L2.5, L3-feedback):**\n- L0: pass. L1: pass (IK both arms, closed-chain IK, arm–arm, path, swept-object collision; min arm distance 0.34 m).\n- L2: pass — max force 10.5 N (≤45 N), internal force 32.1 N (30–45), rel-pose error 7.0 mm / 2.1°, slip 0.0 m, sync error 0 ms, no disallowed contacts, no safety stop.\n- L2.5: pass — add/del precision & recall 1.0, 2/2 negative tests, frame OK.\n- L3-feedback: pass — 2/2 episodes (mass/friction scaling, mirrored scene, pose noise, 1-step control delay), 0 safety stops, max force 23.6 N, rel-pose error ≤ 9.6 mm.\n\n**Registration:** `bimanual_cohoid_carry` v0.1.4 registered; domain bumped **d0001 → d0002**.\n\n**Replan & execute:** `plan_task` in d0002 solved (FD exit 0, `solvable`, proof-strength evidence; streams `plan-bimanual-carry` 1/1, `sample-region-pose` 1/1). `execute_plan` ran 1 skill step: success, max force 13.2 N, internal force 35.0 N, rel-pose error 7.4 mm / 2.3°, tilt 0.39°, 0 safety stops.\n\n**Usage:** 12 tool calls (2 read, 1 plan, 1 diagnose, 4 generate, 3 validate, 1 register, 1 replan, 1 execute, 1 state re-read); 4 candidate revisions of 5 allowed.",
+      "state_hash_start": "121c4f44047ab1222b2799207dad66a440fe2f101f91fa7128e6579c26686a8d",
+      "state_hash_end": "f1944ff325eae7c9360cc7f50772d909bda7033c64f4c9404d405778149cb6e2",
+      "domain_version_start": "d0001",
+      "domain_version_end": "d0002",
+      "last_plan": [
+        {
+          "name": "bimanual_cohoid_carry",
+          "arms": [
+            "left",
+            "right"
+          ],
+          "roles": {
+            "left": "coholder_left",
+            "right": "coholder_right"
+          }
+        }
+      ],
+      "last_execution": {
+        "success": true,
+        "steps_executed": 1,
+        "replan_required": false,
+        "failure": null
+      },
+      "run_id": "20261129_175556_00",
+      "mock": false,
+      "model": "deepseek-flash",
+      "thinking": "disabled",
+      "reasoning_effort": null,
+      "validation_levels": [
+        "l0",
+        "l1",
+        "l2",
+        "l2.5",
+        "l3-feedback"
+      ],
+      "allow_partial_registration": true,
+      "registered": true,
+      "execution_success": true,
+      "last_validation": {
+        "ok": true,
+        "passed": true,
+        "levels": {
+          "L0": {
+            "passed": true,
+            "diagnostics": []
+          },
+          "L1": {
+            "passed": true,
+            "checks": {
+              "ik_both": true,
+              "closed_chain_ik": true,
+              "arm_arm_collision": true,
+              "path_collision": true,
+              "swept_object_collision": true
+            },
+            "min_arm_distance_m": 0.34000020997403374,
+            "reason": "",
+            "details": {
+              "object": "tray",
+              "rel_pos_err_m": 6.546340447521412e-07
+            }
+          },
+          "L2": {
+            "passed": true,
+            "reason": "",
+            "max_force_n": 10.498513080494128,
+            "internal_force_n": 32.14446430537942,
+            "rel_pose_error_m": 0.006992455060602559,
+            "rel_ori_error_deg": 2.135149426083418,
+            "max_tilt_deg": 0.5873979525096674,
+            "slip_m": 0.0,
+            "sync_error_ms": 0.0,
+            "min_arm_distance_m": 0.08720090307167268,
+            "safety_stopped": false,
+            "disallowed_contacts": [],
+            "used_tamp": true,
+            "elapsed_s": 17.06930220000504,
+            "goal_pose": {
+              "position": [
+                0.0,
+                0.0,
+                0.761
+              ],
+              "quaternion": [
+                1.0,
+                0.0,
+                0.0,
+                0.0
+              ]
+            }
+          },
+          "L2.5": {
+            "passed": true,
+            "reason": "",
+            "effects_verified": true,
+            "add_precision": 1.0,
+            "add_recall": 1.0,
+            "del_precision": 1.0,
+            "del_recall": 1.0,
+            "negative_tests_passed": 2,
+            "negative_tests_total": 2,
+            "frame_ok": true,
+            "details": {
+              "real_added": [
+                "AtPose",
+                "CoHolding"
+              ],
+              "real_deleted": [
+                "AtPose",
+                "HandEmpty"
+              ],
+              "declared_add": [
+                "AtPose",
+                "CoHolding"
+              ],
+              "declared_del": [
+                "AtPose",
+                "HandEmpty"
+              ]
+            }
+          },
+          "L3-feedback": {
+            "mode": "feedback",
+            "passed": true,
+            "n_episodes": 2,
+            "n_success": 2,
+            "success_rate": 1.0,
+            "wilson_95_ci": [
+              0.34238022750665303,
+              1.0
+            ],
+            "safety_stops": 0,
+            "safety_upper_95": 0.7763932022500211,
+            "sprt_decision": null,
+            "mean_rel_pose_error_m": 0.008662454623898709,
+            "mean_internal_force_n": 32.22887028826749,
+            "min_arm_distance_m": 0.08646965765944982,
+            "max_tilt_deg": 0.9299363994908391,
+            "elapsed_s": 28.344809198999428,
+            "episodes": [
+              {
+                "scene_id": "feedback_0000",
+                "seed": 2050108308,
+                "mirror": false,
+                "mass_scale": 1.1667,
+                "friction_scale": 1.2466,
+                "pose_noise_xy_m": [
+                  0.00377,
+                  -0.00191
+                ],
+                "control_delay_steps": 1,
+                "passed": true,
+                "reason": "",
+                "safety_stopped": false,
+                "max_force_n": 18.431,
+                "internal_force_n": 32.004,
+                "rel_pose_error_m": 0.00768,
+                "max_tilt_deg": 0.6,
+                "min_arm_distance_m": 0.0869
+              },
+              {
+                "scene_id": "feedback_0001",
+                "seed": 1992641863,
+                "mirror": true,
+                "mass_scale": 0.9533,
+                "friction_scale": 1.0476,
+                "pose_noise_xy_m": [
+                  -0.00325,
+                  -0.00251
+                ],
+                "control_delay_steps": 1,
+                "passed": true,
+                "reason": "",
+                "safety_stopped": false,
+                "max_force_n": 23.622,
+                "internal_force_n": 32.453,
+                "rel_pose_error_m": 0.00964,
+                "max_tilt_deg": 0.93,
+                "min_arm_distance_m": 0.0865
+              }
+            ]
+          }
+        },
+        "requested": [
+          "L0",
+          "L1",
+          "L2",
+          "L2.5",
+          "L3-feedback"
+        ],
+        "full": false,
+        "marked_validated": true,
+        "validation": {
+          "levels": {
+            "L0": {
+              "passed": true,
+              "diagnostics": []
+            },
+            "L1": {
+              "passed": true,
+              "checks": {
+                "ik_both": true,
+                "closed_chain_ik": true,
+                "arm_arm_collision": true,
+                "path_collision": true,
+                "swept_object_collision": true
+              },
+              "min_arm_distance_m": 0.34000020997403374,
+              "reason": "",
+              "details": {
+                "object": "tray",
+                "rel_pos_err_m": 6.546340447521412e-07
+              }
+            },
+            "L2": {
+              "passed": true,
+              "reason": "",
+              "max_force_n": 10.498513080494128,
+              "internal_force_n": 32.14446430537942,
+              "rel_pose_error_m": 0.006992455060602559,
+              "rel_ori_error_deg": 2.135149426083418,
+              "max_tilt_deg": 0.5873979525096674,
+              "slip_m": 0.0,
+              "sync_error_ms": 0.0,
+              "min_arm_distance_m": 0.08720090307167268,
+              "safety_stopped": false,
+              "disallowed_contacts": [],
+              "used_tamp": true,
+              "elapsed_s": 17.06930220000504,
+              "goal_pose": {
+                "position": [
+                  0.0,
+                  0.0,
+                  0.761
+                ],
+                "quaternion": [
+                  1.0,
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              }
+            },
+            "L2.5": {
+              "passed": true,
+              "reason": "",
+              "effects_verified": true,
+              "add_precision": 1.0,
+              "add_recall": 1.0,
+              "del_precision": 1.0,
+              "del_recall": 1.0,
+              "negative_tests_passed": 2,
+              "negative_tests_total": 2,
+              "frame_ok": true,
+              "details": {
+                "real_added": [
+                  "AtPose",
+                  "CoHolding"
+                ],
+                "real_deleted": [
+                  "AtPose",
+                  "HandEmpty"
+                ],
+                "declared_add": [
+                  "AtPose",
+                  "CoHolding"
+                ],
+                "declared_del": [
+                  "AtPose",
+                  "HandEmpty"
+                ]
+              }
+            },
+            "L3-feedback": {
+              "mode": "feedback",
+              "passed": true,
+              "n_episodes": 2,
+              "n_success": 2,
+              "success_rate": 1.0,
+              "wilson_95_ci": [
+                0.34238022750665303,
+                1.0
+              ],
+              "safety_stops": 0,
+              "safety_upper_95": 0.7763932022500211,
+              "sprt_decision": null,
+              "mean_rel_pose_error_m": 0.008662454623898709,
+              "mean_internal_force_n": 32.22887028826749,
+              "min_arm_distance_m": 0.08646965765944982,
+              "max_tilt_deg": 0.9299363994908391,
+              "elapsed_s": 28.344809198999428,
+              "episodes": [
+                {
+                  "scene_id": "feedback_0000",
+                  "seed": 2050108308,
+                  "mirror": false,
+                  "mass_scale": 1.1667,
+                  "friction_scale": 1.2466,
+                  "pose_noise_xy_m": [
+                    0.00377,
+                    -0.00191
+                  ],
+                  "control_delay_steps": 1,
+                  "passed": true,
+                  "reason": "",
+                  "safety_stopped": false,
+                  "max_force_n": 18.431,
+                  "internal_force_n": 32.004,
+                  "rel_pose_error_m": 0.00768,
+                  "max_tilt_deg": 0.6,
+                  "min_arm_distance_m": 0.0869
+                },
+                {
+                  "scene_id": "feedback_0001",
+                  "seed": 1992641863,
+                  "mirror": true,
+                  "mass_scale": 0.9533,
+                  "friction_scale": 1.0476,
+                  "pose_noise_xy_m": [
+                    -0.00325,
+                    -0.00251
+                  ],
+                  "control_delay_steps": 1,
+                  "passed": true,
+                  "reason": "",
+                  "safety_stopped": false,
+                  "max_force_n": 23.622,
+                  "internal_force_n": 32.453,
+                  "rel_pose_error_m": 0.00964,
+                  "max_tilt_deg": 0.93,
+                  "min_arm_distance_m": 0.0865
+                }
+              ]
+            }
+          },
+          "passed": true,
+          "requested": [
+            "L0",
+            "L1",
+            "L2",
+            "L2.5",
+            "L3-feedback"
+          ],
+          "full": false,
+          "timestamp": "2026-11-29T17:58:57+0800"
+        },
+        "state_hash_before": "121c4f44047ab1222b2799207dad66a440fe2f101f91fa7128e6579c26686a8d",
+        "state_hash_after": "121c4f44047ab1222b2799207dad66a440fe2f101f91fa7128e6579c26686a8d",
+        "state_hash_unchanged": true
+      },
+      "last_failure": null,
+      "registry_dir": "artifacts/m6_pilot4/20261129_175556_00/registry"
+    }
+  ]
+}

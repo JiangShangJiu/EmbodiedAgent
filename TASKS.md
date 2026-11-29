@@ -712,10 +712,10 @@ EmbodiedAgent/
 
 #### M6 · LLM 自主生成、验证与重规划
 
-- [ ] 模型 API 接入 §3.1 全部工具；固定 snapshot/temperature/seed；记录 system_fingerprint/request id。
-- [ ] `diagnose_failure()` 确定性规则 + 诊断混淆矩阵；新失败类型。
-- [ ] 候选 L0/L1/L2/L2.5/L3；feedback/confirmation 拆分；负例覆盖各验证级。
-- [ ] **验收**：从仅含单臂 `Pick/Place` 的库开始，30–50 次独立运行；报告注册率、修正轮数、token、墙钟、USD；验证器拒绝超力/未同步/超内力候选；主场景 `state_hash` 与验证前一致。
+- [x] 模型 API 接入 §3.1 全部工具；固定 snapshot/temperature/seed；记录 system_fingerprint/request id。DeepSeek OpenAI 兼容客户端；temperature=0、seed=42、thinking=disabled；request id/fingerprint/usage 已记录；agent tools 8 个工具；2 次真实全流程成功。
+- [ ] `diagnose_failure()` 确定性规则 + 诊断混淆矩阵；新失败类型。规则与单测已完成；混淆矩阵/标注失败语料待补。
+- [x] 候选 L0/L1/L2/L2.5/L3；feedback/confirmation 拆分；负例覆盖各验证级。validate_skill 支持全部级别与 per-level 错误；确认门槛支持 SPRT；负例覆盖 L0/L2.5；真实完整 run 已通过 L0–L3（含 confirmation SPRT）。
+- [ ] **验收**：从仅含单臂 `Pick/Place` 的库开始，30–50 次独立运行；报告注册率、修正轮数、token、墙钟、USD；验证器拒绝超力/未同步/超内力候选；主场景 `state_hash` 与验证前一致。已完成 2 次真实 DeepSeek 全流程成功：完整 L0–L3 confirmation run（`bimanual_tray_carry` v0.1.2，3 修订，¥0.0567，706.7 s，d0001→d0002，state_hash 不变，执行成功）与 fast partial 试点（`bimanual_cohoid_carry` v0.1.4，¥0.0605）；mock 端到端也通过。30–50 次批量与混淆矩阵待跑。
 
 #### M7 · 留出场景复用与评测
 

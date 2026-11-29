@@ -1,0 +1,1809 @@
+{
+  "runs": 1,
+  "success": 1,
+  "registered": 1,
+  "execution_success": 1,
+  "mean_revisions": 3.0,
+  "mean_llm_calls": 13.0,
+  "total_prompt_tokens": 217271,
+  "total_completion_tokens": 7138,
+  "total_cost_cny": 0.05665947999999999,
+  "mock": false,
+  "validation_levels": [
+    "l0",
+    "l1",
+    "l2",
+    "l2.5",
+    "l3-feedback",
+    "l3-confirmation"
+  ],
+  "rows": [
+    {
+      "outcome": "success",
+      "tool_events": [
+        {
+          "step": 0,
+          "name": "get_world_state",
+          "ok": true
+        },
+        {
+          "step": 0,
+          "name": "get_available_skills",
+          "ok": true
+        },
+        {
+          "step": 1,
+          "name": "plan_task",
+          "ok": false
+        },
+        {
+          "step": 2,
+          "name": "diagnose_failure",
+          "ok": true
+        },
+        {
+          "step": 3,
+          "name": "generate_skill",
+          "ok": false
+        },
+        {
+          "step": 4,
+          "name": "generate_skill",
+          "ok": true
+        },
+        {
+          "step": 5,
+          "name": "validate_skill",
+          "ok": false
+        },
+        {
+          "step": 6,
+          "name": "generate_skill",
+          "ok": true
+        },
+        {
+          "step": 7,
+          "name": "validate_skill",
+          "ok": true
+        },
+        {
+          "step": 8,
+          "name": "register_skill",
+          "ok": true
+        },
+        {
+          "step": 9,
+          "name": "plan_task",
+          "ok": true
+        },
+        {
+          "step": 10,
+          "name": "execute_plan",
+          "ok": true
+        },
+        {
+          "step": 11,
+          "name": "get_world_state",
+          "ok": true
+        }
+      ],
+      "llm_calls": 13,
+      "tool_calls": 13,
+      "revisions": 3,
+      "prompt_tokens": 217271,
+      "completion_tokens": 7138,
+      "cost_cny": 0.05665947999999999,
+      "request_ids": [
+        "0f6551d6-3b20-4ce0-a3c5-1f447a00d49c",
+        "fdc39482-9b84-4cec-b189-b0b5ccb6288c",
+        "23489c99-f519-4335-9ccc-6fe9f4593277",
+        "4bbbfa7a-ba8a-4587-a995-d9c59cedbc3c",
+        "c41cd8e3-3a7d-4444-be96-d0725130de87",
+        "3bd3259d-25df-46c4-b939-94281dcbf57f",
+        "73bd27d9-bb42-4cfb-bb7d-b4e02e39f31e",
+        "a0918e7b-39bd-4115-97c8-43d3dd2c25b6",
+        "d73d9cb2-6a1c-46de-8dee-857ddf69eed2",
+        "3e98d162-be91-491f-8ea2-6687f46e7c7f",
+        "2956328b-ecd9-4f33-8709-908da43e6e90",
+        "fe5ac937-19d3-4e05-abdf-3ce68d55e4a6",
+        "decca8e8-ed8f-47b3-9b78-1b15aee9ebac"
+      ],
+      "started_at": "2026-11-29T17:59:50+0800",
+      "finished_at": "2026-11-29T18:11:37+0800",
+      "wall_time_s": 706.699232339859,
+      "error": "",
+      "final_text": "## Final answer\n\n**Outcome: SUCCESS.** The tray was carried from `[0.0, −0.22, 0.765]` to `[−0.0002, 0.0001, 0.7605]` (goal pose `[0, 0, 0.761]`, position error ≈ 0.5 mm, orientation error ≈ 0.1°), with both arms still co-holding it. No safety stops, no replan required.\n\n**Diagnosis (deterministic).** `plan_task` in d0001 returned `symbolic_unreachable` with a non-empty `proof_chain` whose leaf is `Graspable(tray) is false in initial state`. `diagnose_failure` classified this as **skill_gap** → `generate_skill`. The world state corroborated it: the tray is `graspable: false` but `bimanual_graspable: true`, so no single-arm `pick`/`place` chain can ever achieve `Holding(tray, g)`.\n\n**Skill synthesized:** `bimanual_tray_carry` (one skill, three candidate revisions, within the 5-revision budget):\n- **v0.1.0** — L0 rejected: `InRegion` is not effectable (it is derived from `AtPose` + `Contained`), and `load_share` was misplaced under `validation.physical`.\n- **v0.1.1** — L0 clean; L0–L2 passed, but **L2.5 failed** with `effect_CoHolding_false_after_execution`: my own execution order ran `Release` before the effect check, destroying the declared `CoHolding` add.\n- **v0.1.2** — removed the trailing `Release` so the skill terminates while co-holding (release is a separate concern). **All six levels passed.**\n\nStructure: `arms.mode: both`, one sampler stream `plan-bimanual-carry` (`bimanual_contact_carry`, domain = static type facts only, certifying `BimanualGraspable`/`CoholdFeasible`/`DualArmMotion`), effects add `CoHolding` + `AtPose(o,p_goal)` and delete `AtPose(o,p_start)` + both `HandEmpty`. Execution: two free-space `MoveToPose` pre-grasps (0.03 m clearance) → `Cohold` (35 N internal force) → `BimanualMove` (0.15 m/s, relative-pose maintained to 10 mm / 5°) → `Observe`.\n\n**Validation summary (v0.1.2):**\n| Level | Result |\n|---|---|\n| L0 | pass, no diagnostics |\n| L1 | pass — IK both arms, closed-chain IK, arm–arm, path, swept-object collision; min arm distance 0.34 m |\n| L2 | pass — max force 10.5 N, internal 32.1 N, rel-pose err 7.0 mm / 2.1°, slip 0, sync err 0 ms, no disallowed contacts |\n| L2.5 | pass — add/del precision & recall 1.0, 2/2 negative tests |\n| L3-feedback | pass — 10/10 episodes, 0 safety stops |\n| L3-confirmation | pass — 24/24 episodes, SPRT `accept_h1` (LLR 2.83 > 2.77), Wilson 95% CI [0.862, 1.0] |\n\n**Registration:** `bimanual_tray_carry@0.1.2` registered; domain bumped **d0001 → d0002**.\n\n**Replan & execute:** `plan_task` in d0002 solved in 4.9 s (proof-strength reachability, `plan-bimanual-carry` 1/1 success). `execute_plan` ran 1 step, status success: max force 13.2 N, internal force 35.0 N, rel-pose error 7.4 mm / 2.3°, tilt 0.39°, 0 safety stops.\n\n**Usage:** 11 tool calls total (2 read, 1 plan, 1 diagnose, 3 generate, 2 validate, 1 register, 1 plan, 1 execute, plus 1 state re-read); 3 candidate revisions of 5 allowed.\n\nOne caveat worth flagging: the post-execution world state still reports `tray.in_region: false`. The tray is at the goal pose and `Contained` was certified by the planner's `sample-region-pose` stream, so the symbolic goal is satisfied, but the runtime `in_region` flag is not set — likely because the region test is evaluated against the released/resting configuration, and this skill intentionally ends while co-holding. If the task's acceptance criterion is the runtime flag rather than the symbolic goal, a follow-up release-and-settle skill would be needed.",
+      "state_hash_start": "121c4f44047ab1222b2799207dad66a440fe2f101f91fa7128e6579c26686a8d",
+      "state_hash_end": "f1944ff325eae7c9360cc7f50772d909bda7033c64f4c9404d405778149cb6e2",
+      "domain_version_start": "d0001",
+      "domain_version_end": "d0002",
+      "last_plan": [
+        {
+          "name": "bimanual_tray_carry",
+          "arms": [
+            "left",
+            "right"
+          ],
+          "roles": {
+            "left": "coholder_left",
+            "right": "coholder_right"
+          }
+        }
+      ],
+      "last_execution": {
+        "success": true,
+        "steps_executed": 1,
+        "replan_required": false,
+        "failure": null
+      },
+      "run_id": "20261129_175950_00",
+      "mock": false,
+      "model": "deepseek-flash",
+      "thinking": "disabled",
+      "reasoning_effort": null,
+      "validation_levels": [
+        "l0",
+        "l1",
+        "l2",
+        "l2.5",
+        "l3-feedback",
+        "l3-confirmation"
+      ],
+      "allow_partial_registration": false,
+      "registered": true,
+      "execution_success": true,
+      "last_validation": {
+        "ok": true,
+        "passed": true,
+        "levels": {
+          "L0": {
+            "passed": true,
+            "diagnostics": []
+          },
+          "L1": {
+            "passed": true,
+            "checks": {
+              "ik_both": true,
+              "closed_chain_ik": true,
+              "arm_arm_collision": true,
+              "path_collision": true,
+              "swept_object_collision": true
+            },
+            "min_arm_distance_m": 0.34000020997403374,
+            "reason": "",
+            "details": {
+              "object": "tray",
+              "rel_pos_err_m": 6.546340447521412e-07
+            }
+          },
+          "L2": {
+            "passed": true,
+            "reason": "",
+            "max_force_n": 10.498513080494128,
+            "internal_force_n": 32.14446430537942,
+            "rel_pose_error_m": 0.006992455060602559,
+            "rel_ori_error_deg": 2.135149426083418,
+            "max_tilt_deg": 0.5873979525096674,
+            "slip_m": 0.0,
+            "sync_error_ms": 0.0,
+            "min_arm_distance_m": 0.08720090307167268,
+            "safety_stopped": false,
+            "disallowed_contacts": [],
+            "used_tamp": true,
+            "elapsed_s": 18.085056818992598,
+            "goal_pose": {
+              "position": [
+                0.0,
+                0.0,
+                0.761
+              ],
+              "quaternion": [
+                1.0,
+                0.0,
+                0.0,
+                0.0
+              ]
+            }
+          },
+          "L2.5": {
+            "passed": true,
+            "reason": "",
+            "effects_verified": true,
+            "add_precision": 1.0,
+            "add_recall": 1.0,
+            "del_precision": 1.0,
+            "del_recall": 1.0,
+            "negative_tests_passed": 2,
+            "negative_tests_total": 2,
+            "frame_ok": true,
+            "details": {
+              "real_added": [
+                "AtPose",
+                "CoHolding"
+              ],
+              "real_deleted": [
+                "AtPose",
+                "HandEmpty"
+              ],
+              "declared_add": [
+                "AtPose",
+                "CoHolding"
+              ],
+              "declared_del": [
+                "AtPose",
+                "HandEmpty"
+              ]
+            }
+          },
+          "L3-feedback": {
+            "mode": "feedback",
+            "passed": true,
+            "n_episodes": 10,
+            "n_success": 10,
+            "success_rate": 1.0,
+            "wilson_95_ci": [
+              0.7224672001371107,
+              0.9999999999999999
+            ],
+            "safety_stops": 0,
+            "safety_upper_95": 0.2588655508930523,
+            "sprt_decision": null,
+            "mean_rel_pose_error_m": 0.009149477518653531,
+            "mean_internal_force_n": 32.006544419712796,
+            "min_arm_distance_m": 0.08622977442702678,
+            "max_tilt_deg": 0.9915642987603226,
+            "elapsed_s": 169.64550934699946,
+            "episodes": [
+              {
+                "scene_id": "feedback_0000",
+                "seed": 2050108308,
+                "mirror": false,
+                "mass_scale": 1.1667,
+                "friction_scale": 1.2466,
+                "pose_noise_xy_m": [
+                  0.00377,
+                  -0.00191
+                ],
+                "control_delay_steps": 1,
+                "passed": true,
+                "reason": "",
+                "safety_stopped": false,
+                "max_force_n": 18.431,
+                "internal_force_n": 32.004,
+                "rel_pose_error_m": 0.00768,
+                "max_tilt_deg": 0.6,
+                "min_arm_distance_m": 0.0869
+              },
+              {
+                "scene_id": "feedback_0001",
+                "seed": 1992641863,
+                "mirror": true,
+                "mass_scale": 0.9533,
+                "friction_scale": 1.0476,
+                "pose_noise_xy_m": [
+                  -0.00325,
+                  -0.00251
+                ],
+                "control_delay_steps": 1,
+                "passed": true,
+                "reason": "",
+                "safety_stopped": false,
+                "max_force_n": 23.622,
+                "internal_force_n": 32.453,
+                "rel_pose_error_m": 0.00964,
+                "max_tilt_deg": 0.93,
+                "min_arm_distance_m": 0.0865
+              },
+              {
+                "scene_id": "feedback_0002",
+                "seed": 1739244570,
+                "mirror": false,
+                "mass_scale": 1.098,
+                "friction_scale": 1.0049,
+                "pose_noise_xy_m": [
+                  -0.00339,
+                  -0.00073
+                ],
+                "control_delay_steps": 0,
+                "passed": true,
+                "reason": "",
+                "safety_stopped": false,
+                "max_force_n": 11.532,
+                "internal_force_n": 32.017,
+                "rel_pose_error_m": 0.00917,
+                "max_tilt_deg": 0.635,
+                "min_arm_distance_m": 0.0867
+              },
+              {
+                "scene_id": "feedback_0003",
+                "seed": 1351554940,
+                "mirror": true,
+                "mass_scale": 1.0235,
+                "friction_scale": 1.1344,
+                "pose_noise_xy_m": [
+                  0.00276,
+                  -0.00187
+                ],
+                "control_delay_steps": 0,
+                "passed": true,
+                "reason": "",
+                "safety_stopped": false,
+                "max_force_n": 20.777,
+                "internal_force_n": 32.073,
+                "rel_pose_error_m": 0.00953,
+                "max_tilt_deg": 0.992,
+                "min_arm_distance_m": 0.0865
+              },
+              {
+                "scene_id": "feedback_0004",
+                "seed": 457896277,
+                "mirror": false,
+                "mass_scale": 0.8072,
+                "friction_scale": 1.2364,
+                "pose_noise_xy_m": [
+                  0.00181,
+                  -0.00442
+                ],
+                "control_delay_steps": 1,
+                "passed": true,
+                "reason": "",
+                "safety_stopped": false,
+                "max_force_n": 16.214,
+                "internal_force_n": 32.274,
+                "rel_pose_error_m": 0.00911,
+                "max_tilt_deg": 0.713,
+                "min_arm_distance_m": 0.0862
+              },
+              {
+                "scene_id": "feedback_0005",
+                "seed": 1091714616,
+                "mirror": true,
+                "mass_scale": 1.1156,
+                "friction_scale": 0.8907,
+                "pose_noise_xy_m": [
+                  -0.00463,
+                  -0.00422
+                ],
+                "control_delay_steps": 1,
+                "passed": true,
+                "reason": "",
+                "safety_stopped": false,
+                "max_force_n": 19.263,
+                "internal_force_n": 31.684,
+                "rel_pose_error_m": 0.00945,
+                "max_tilt_deg": 0.985,
+                "min_arm_distance_m": 0.0867
+              },
+              {
+                "scene_id": "feedback_0006",
+                "seed": 1895346784,
+                "mirror": false,
+                "mass_scale": 1.1491,
+                "friction_scale": 1.0436,
+                "pose_noise_xy_m": [
+                  0.00451,
+                  0.00152
+                ],
+                "control_delay_steps": 0,
+                "passed": true,
+                "reason": "",
+                "safety_stopped": false,
+                "max_force_n": 12.064,
+                "internal_force_n": 32.151,
+                "rel_pose_error_m": 0.00879,
+                "max_tilt_deg": 0.937,
+                "min_arm_distance_m": 0.0867
+              },
+              {
+                "scene_id": "feedback_0007",
+                "seed": 168300579,
+                "mirror": true,
+                "mass_scale": 0.9635,
+                "friction_scale": 1.1255,
+                "pose_noise_xy_m": [
+                  0.00053,
+                  0.00127
+                ],
+                "control_delay_steps": 1,
+                "passed": true,
+                "reason": "",
+                "safety_stopped": false,
+                "max_force_n": 23.541,
+                "internal_force_n": 31.977,
+                "rel_pose_error_m": 0.00951,
+                "max_tilt_deg": 0.969,
+                "min_arm_distance_m": 0.0864
+              },
+              {
+                "scene_id": "feedback_0008",
+                "seed": 1038225000,
+                "mirror": false,
+                "mass_scale": 0.8158,
+                "friction_scale": 0.7633,
+                "pose_noise_xy_m": [
+                  0.0011,
+                  0.00011
+                ],
+                "control_delay_steps": 1,
+                "passed": true,
+                "reason": "",
+                "safety_stopped": false,
+                "max_force_n": 14.279,
+                "internal_force_n": 31.589,
+                "rel_pose_error_m": 0.00906,
+                "max_tilt_deg": 0.678,
+                "min_arm_distance_m": 0.0867
+              },
+              {
+                "scene_id": "feedback_0009",
+                "seed": 887480595,
+                "mirror": true,
+                "mass_scale": 0.8286,
+                "friction_scale": 1.1401,
+                "pose_noise_xy_m": [
+                  0.00062,
+                  -0.00305
+                ],
+                "control_delay_steps": 1,
+                "passed": true,
+                "reason": "",
+                "safety_stopped": false,
+                "max_force_n": 19.243,
+                "internal_force_n": 31.843,
+                "rel_pose_error_m": 0.00956,
+                "max_tilt_deg": 0.853,
+                "min_arm_distance_m": 0.0864
+              }
+            ]
+          },
+          "L3-confirmation": {
+            "mode": "confirmation",
+            "passed": true,
+            "n_episodes": 24,
+            "n_success": 24,
+            "success_rate": 1.0,
+            "wilson_95_ci": [
+              0.8620237953250198,
+              1.0
+            ],
+            "safety_stops": 0,
+            "safety_upper_95": 0.11734615615494881,
+            "sprt_decision": {
+              "decision": "accept_h1",
+              "llr": 2.8267928557532027,
+              "upper_bound": 2.772588722239781,
+              "lower_bound": -1.5581446180465497,
+              "n": 24,
+              "k": 24
+            },
+            "mean_rel_pose_error_m": 0.009319160277005726,
+            "mean_internal_force_n": 32.121603130077624,
+            "min_arm_distance_m": 0.08615693136455987,
+            "max_tilt_deg": 0.9774751559245927,
+            "elapsed_s": 402.27767361400765,
+            "episodes": [
+              {
+                "scene_id": "confirmation_0000",
+                "seed": 2093574258,
+                "mirror": false,
+                "mass_scale": 0.987,
+                "friction_scale": 0.7279,
+                "pose_noise_xy_m": [
+                  0.00096,
+                  -0.00393
+                ],
+                "control_delay_steps": 1,
+                "passed": true,
+                "reason": "",
+                "safety_stopped": false,
+                "max_force_n": 12.392,
+                "internal_force_n": 32.408,
+                "rel_pose_error_m": 0.00965,
+                "max_tilt_deg": 0.738,
+                "min_arm_distance_m": 0.0865
+              },
+              {
+                "scene_id": "confirmation_0001",
+                "seed": 1606966161,
+                "mirror": true,
+                "mass_scale": 0.8712,
+                "friction_scale": 0.9842,
+                "pose_noise_xy_m": [
+                  -0.00143,
+                  -0.00189
+                ],
+                "control_delay_steps": 0,
+                "passed": true,
+                "reason": "",
+                "safety_stopped": false,
+                "max_force_n": 17.859,
+                "internal_force_n": 32.55,
+                "rel_pose_error_m": 0.00949,
+                "max_tilt_deg": 0.926,
+                "min_arm_distance_m": 0.0865
+              },
+              {
+                "scene_id": "confirmation_0002",
+                "seed": 759332218,
+                "mirror": false,
+                "mass_scale": 0.9572,
+                "friction_scale": 1.1008,
+                "pose_noise_xy_m": [
+                  0.00075,
+                  -0.0018
+                ],
+                "control_delay_steps": 0,
+                "passed": true,
+                "reason": "",
+                "safety_stopped": false,
+                "max_force_n": 21.944,
+                "internal_force_n": 32.257,
+                "rel_pose_error_m": 0.00792,
+                "max_tilt_deg": 0.673,
+                "min_arm_distance_m": 0.0864
+              },
+              {
+                "scene_id": "confirmation_0003",
+                "seed": 447479769,
+                "mirror": true,
+                "mass_scale": 1.0288,
+                "friction_scale": 1.2948,
+                "pose_noise_xy_m": [
+                  0.00429,
+                  -0.00409
+                ],
+                "control_delay_steps": 1,
+                "passed": true,
+                "reason": "",
+                "safety_stopped": false,
+                "max_force_n": 23.89,
+                "internal_force_n": 32.081,
+                "rel_pose_error_m": 0.01019,
+                "max_tilt_deg": 0.692,
+                "min_arm_distance_m": 0.0862
+              },
+              {
+                "scene_id": "confirmation_0004",
+                "seed": 1895288932,
+                "mirror": false,
+                "mass_scale": 0.934,
+                "friction_scale": 0.7694,
+                "pose_noise_xy_m": [
+                  0.00344,
+                  0.00288
+                ],
+                "control_delay_steps": 0,
+                "passed": true,
+                "reason": "",
+                "safety_stopped": false,
+                "max_force_n": 13.333,
+                "internal_force_n": 32.268,
+                "rel_pose_error_m": 0.0098,
+                "max_tilt_deg": 0.709,
+                "min_arm_distance_m": 0.0865
+              },
+              {
+                "scene_id": "confirmation_0005",
+                "seed": 683666751,
+                "mirror": true,
+                "mass_scale": 1.1354,
+                "friction_scale": 1.0861,
+                "pose_noise_xy_m": [
+                  -0.00288,
+                  0.00112
+                ],
+                "control_delay_steps": 1,
+                "passed": true,
+                "reason": "",
+                "safety_stopped": false,
+                "max_force_n": 22.732,
+                "internal_force_n": 31.788,
+                "rel_pose_error_m": 0.0097,
+                "max_tilt_deg": 0.701,
+                "min_arm_distance_m": 0.0871
+              },
+              {
+                "scene_id": "confirmation_0006",
+                "seed": 1276823009,
+                "mirror": false,
+                "mass_scale": 0.8262,
+                "friction_scale": 1.1797,
+                "pose_noise_xy_m": [
+                  0.00174,
+                  -0.00061
+                ],
+                "control_delay_steps": 1,
+                "passed": true,
+                "reason": "",
+                "safety_stopped": false,
+                "max_force_n": 17.457,
+                "internal_force_n": 32.194,
+                "rel_pose_error_m": 0.00937,
+                "max_tilt_deg": 0.71,
+                "min_arm_distance_m": 0.0863
+              },
+              {
+                "scene_id": "confirmation_0007",
+                "seed": 991534483,
+                "mirror": true,
+                "mass_scale": 0.9316,
+                "friction_scale": 1.2847,
+                "pose_noise_xy_m": [
+                  0.00439,
+                  -0.00322
+                ],
+                "control_delay_steps": 1,
+                "passed": true,
+                "reason": "",
+                "safety_stopped": false,
+                "max_force_n": 18.861,
+                "internal_force_n": 31.984,
+                "rel_pose_error_m": 0.00973,
+                "max_tilt_deg": 0.806,
+                "min_arm_distance_m": 0.0862
+              },
+              {
+                "scene_id": "confirmation_0008",
+                "seed": 743362097,
+                "mirror": false,
+                "mass_scale": 1.0225,
+                "friction_scale": 1.1031,
+                "pose_noise_xy_m": [
+                  0.00301,
+                  -0.00082
+                ],
+                "control_delay_steps": 1,
+                "passed": true,
+                "reason": "",
+                "safety_stopped": false,
+                "max_force_n": 12.053,
+                "internal_force_n": 32.508,
+                "rel_pose_error_m": 0.0091,
+                "max_tilt_deg": 0.654,
+                "min_arm_distance_m": 0.0864
+              },
+              {
+                "scene_id": "confirmation_0009",
+                "seed": 1979939560,
+                "mirror": true,
+                "mass_scale": 1.0874,
+                "friction_scale": 1.0939,
+                "pose_noise_xy_m": [
+                  -0.00264,
+                  -0.00127
+                ],
+                "control_delay_steps": 1,
+                "passed": true,
+                "reason": "",
+                "safety_stopped": false,
+                "max_force_n": 16.366,
+                "internal_force_n": 32.198,
+                "rel_pose_error_m": 0.00959,
+                "max_tilt_deg": 0.691,
+                "min_arm_distance_m": 0.087
+              },
+              {
+                "scene_id": "confirmation_0010",
+                "seed": 1849419537,
+                "mirror": false,
+                "mass_scale": 1.0889,
+                "friction_scale": 0.954,
+                "pose_noise_xy_m": [
+                  -0.0029,
+                  0.0047
+                ],
+                "control_delay_steps": 0,
+                "passed": true,
+                "reason": "",
+                "safety_stopped": false,
+                "max_force_n": 20.316,
+                "internal_force_n": 32.204,
+                "rel_pose_error_m": 0.00796,
+                "max_tilt_deg": 0.646,
+                "min_arm_distance_m": 0.0867
+              },
+              {
+                "scene_id": "confirmation_0011",
+                "seed": 1363400283,
+                "mirror": true,
+                "mass_scale": 0.8991,
+                "friction_scale": 0.7612,
+                "pose_noise_xy_m": [
+                  0.00188,
+                  -0.00275
+                ],
+                "control_delay_steps": 0,
+                "passed": true,
+                "reason": "",
+                "safety_stopped": false,
+                "max_force_n": 21.624,
+                "internal_force_n": 32.18,
+                "rel_pose_error_m": 0.00954,
+                "max_tilt_deg": 0.682,
+                "min_arm_distance_m": 0.0871
+              },
+              {
+                "scene_id": "confirmation_0012",
+                "seed": 2047063254,
+                "mirror": false,
+                "mass_scale": 1.1614,
+                "friction_scale": 1.2531,
+                "pose_noise_xy_m": [
+                  -0.00133,
+                  0.00254
+                ],
+                "control_delay_steps": 1,
+                "passed": true,
+                "reason": "",
+                "safety_stopped": false,
+                "max_force_n": 15.68,
+                "internal_force_n": 31.686,
+                "rel_pose_error_m": 0.00735,
+                "max_tilt_deg": 0.618,
+                "min_arm_distance_m": 0.087
+              },
+              {
+                "scene_id": "confirmation_0013",
+                "seed": 960753542,
+                "mirror": true,
+                "mass_scale": 0.9575,
+                "friction_scale": 1.1349,
+                "pose_noise_xy_m": [
+                  0.00463,
+                  -0.00458
+                ],
+                "control_delay_steps": 0,
+                "passed": true,
+                "reason": "",
+                "safety_stopped": false,
+                "max_force_n": 21.379,
+                "internal_force_n": 32.32,
+                "rel_pose_error_m": 0.00959,
+                "max_tilt_deg": 0.903,
+                "min_arm_distance_m": 0.0864
+              },
+              {
+                "scene_id": "confirmation_0014",
+                "seed": 654429555,
+                "mirror": false,
+                "mass_scale": 1.1952,
+                "friction_scale": 1.1328,
+                "pose_noise_xy_m": [
+                  -0.00241,
+                  0.00449
+                ],
+                "control_delay_steps": 1,
+                "passed": true,
+                "reason": "",
+                "safety_stopped": false,
+                "max_force_n": 17.761,
+                "internal_force_n": 31.87,
+                "rel_pose_error_m": 0.00904,
+                "max_tilt_deg": 0.651,
+                "min_arm_distance_m": 0.0865
+              },
+              {
+                "scene_id": "confirmation_0015",
+                "seed": 1831694733,
+                "mirror": true,
+                "mass_scale": 1.1777,
+                "friction_scale": 0.7399,
+                "pose_noise_xy_m": [
+                  -0.00371,
+                  -0.00286
+                ],
+                "control_delay_steps": 0,
+                "passed": true,
+                "reason": "",
+                "safety_stopped": false,
+                "max_force_n": 23.086,
+                "internal_force_n": 31.652,
+                "rel_pose_error_m": 0.00941,
+                "max_tilt_deg": 0.866,
+                "min_arm_distance_m": 0.0867
+              },
+              {
+                "scene_id": "confirmation_0016",
+                "seed": 1555539999,
+                "mirror": false,
+                "mass_scale": 1.0111,
+                "friction_scale": 0.7397,
+                "pose_noise_xy_m": [
+                  -0.00466,
+                  0.00402
+                ],
+                "control_delay_steps": 1,
+                "passed": true,
+                "reason": "",
+                "safety_stopped": false,
+                "max_force_n": 12.722,
+                "internal_force_n": 31.99,
+                "rel_pose_error_m": 0.00947,
+                "max_tilt_deg": 0.663,
+                "min_arm_distance_m": 0.0866
+              },
+              {
+                "scene_id": "confirmation_0017",
+                "seed": 1201683653,
+                "mirror": true,
+                "mass_scale": 0.8971,
+                "friction_scale": 1.0854,
+                "pose_noise_xy_m": [
+                  -0.00498,
+                  -0.00068
+                ],
+                "control_delay_steps": 0,
+                "passed": true,
+                "reason": "",
+                "safety_stopped": false,
+                "max_force_n": 20.11,
+                "internal_force_n": 31.841,
+                "rel_pose_error_m": 0.00951,
+                "max_tilt_deg": 0.907,
+                "min_arm_distance_m": 0.0866
+              },
+              {
+                "scene_id": "confirmation_0018",
+                "seed": 543370470,
+                "mirror": false,
+                "mass_scale": 1.1057,
+                "friction_scale": 1.286,
+                "pose_noise_xy_m": [
+                  0.00021,
+                  0.00473
+                ],
+                "control_delay_steps": 1,
+                "passed": true,
+                "reason": "",
+                "safety_stopped": false,
+                "max_force_n": 12.164,
+                "internal_force_n": 32.317,
+                "rel_pose_error_m": 0.00874,
+                "max_tilt_deg": 0.657,
+                "min_arm_distance_m": 0.0863
+              },
+              {
+                "scene_id": "confirmation_0019",
+                "seed": 938625073,
+                "mirror": true,
+                "mass_scale": 1.0119,
+                "friction_scale": 1.2067,
+                "pose_noise_xy_m": [
+                  0.00307,
+                  -0.00194
+                ],
+                "control_delay_steps": 1,
+                "passed": true,
+                "reason": "",
+                "safety_stopped": false,
+                "max_force_n": 14.714,
+                "internal_force_n": 32.31,
+                "rel_pose_error_m": 0.00961,
+                "max_tilt_deg": 0.977,
+                "min_arm_distance_m": 0.0863
+              },
+              {
+                "scene_id": "confirmation_0020",
+                "seed": 1705891006,
+                "mirror": false,
+                "mass_scale": 0.8415,
+                "friction_scale": 0.7797,
+                "pose_noise_xy_m": [
+                  -0.00373,
+                  0.00012
+                ],
+                "control_delay_steps": 0,
+                "passed": true,
+                "reason": "",
+                "safety_stopped": false,
+                "max_force_n": 18.952,
+                "internal_force_n": 31.729,
+                "rel_pose_error_m": 0.00946,
+                "max_tilt_deg": 0.712,
+                "min_arm_distance_m": 0.0867
+              },
+              {
+                "scene_id": "confirmation_0021",
+                "seed": 954764375,
+                "mirror": true,
+                "mass_scale": 1.051,
+                "friction_scale": 0.9619,
+                "pose_noise_xy_m": [
+                  0.00055,
+                  -0.00211
+                ],
+                "control_delay_steps": 1,
+                "passed": true,
+                "reason": "",
+                "safety_stopped": false,
+                "max_force_n": 16.391,
+                "internal_force_n": 32.48,
+                "rel_pose_error_m": 0.00987,
+                "max_tilt_deg": 0.709,
+                "min_arm_distance_m": 0.0866
+              },
+              {
+                "scene_id": "confirmation_0022",
+                "seed": 38451280,
+                "mirror": false,
+                "mass_scale": 0.8774,
+                "friction_scale": 1.2492,
+                "pose_noise_xy_m": [
+                  -0.00283,
+                  -0.00086
+                ],
+                "control_delay_steps": 0,
+                "passed": true,
+                "reason": "",
+                "safety_stopped": false,
+                "max_force_n": 12.577,
+                "internal_force_n": 31.911,
+                "rel_pose_error_m": 0.0098,
+                "max_tilt_deg": 0.73,
+                "min_arm_distance_m": 0.0862
+              },
+              {
+                "scene_id": "confirmation_0023",
+                "seed": 739491306,
+                "mirror": true,
+                "mass_scale": 0.8428,
+                "friction_scale": 1.0434,
+                "pose_noise_xy_m": [
+                  0.0016,
+                  -0.00262
+                ],
+                "control_delay_steps": 0,
+                "passed": true,
+                "reason": "",
+                "safety_stopped": false,
+                "max_force_n": 18.079,
+                "internal_force_n": 32.193,
+                "rel_pose_error_m": 0.00976,
+                "max_tilt_deg": 0.845,
+                "min_arm_distance_m": 0.0864
+              }
+            ]
+          }
+        },
+        "requested": [
+          "L0",
+          "L1",
+          "L2",
+          "L2.5",
+          "L3-feedback",
+          "L3-confirmation"
+        ],
+        "full": true,
+        "marked_validated": true,
+        "validation": {
+          "levels": {
+            "L0": {
+              "passed": true,
+              "diagnostics": []
+            },
+            "L1": {
+              "passed": true,
+              "checks": {
+                "ik_both": true,
+                "closed_chain_ik": true,
+                "arm_arm_collision": true,
+                "path_collision": true,
+                "swept_object_collision": true
+              },
+              "min_arm_distance_m": 0.34000020997403374,
+              "reason": "",
+              "details": {
+                "object": "tray",
+                "rel_pos_err_m": 6.546340447521412e-07
+              }
+            },
+            "L2": {
+              "passed": true,
+              "reason": "",
+              "max_force_n": 10.498513080494128,
+              "internal_force_n": 32.14446430537942,
+              "rel_pose_error_m": 0.006992455060602559,
+              "rel_ori_error_deg": 2.135149426083418,
+              "max_tilt_deg": 0.5873979525096674,
+              "slip_m": 0.0,
+              "sync_error_ms": 0.0,
+              "min_arm_distance_m": 0.08720090307167268,
+              "safety_stopped": false,
+              "disallowed_contacts": [],
+              "used_tamp": true,
+              "elapsed_s": 18.085056818992598,
+              "goal_pose": {
+                "position": [
+                  0.0,
+                  0.0,
+                  0.761
+                ],
+                "quaternion": [
+                  1.0,
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              }
+            },
+            "L2.5": {
+              "passed": true,
+              "reason": "",
+              "effects_verified": true,
+              "add_precision": 1.0,
+              "add_recall": 1.0,
+              "del_precision": 1.0,
+              "del_recall": 1.0,
+              "negative_tests_passed": 2,
+              "negative_tests_total": 2,
+              "frame_ok": true,
+              "details": {
+                "real_added": [
+                  "AtPose",
+                  "CoHolding"
+                ],
+                "real_deleted": [
+                  "AtPose",
+                  "HandEmpty"
+                ],
+                "declared_add": [
+                  "AtPose",
+                  "CoHolding"
+                ],
+                "declared_del": [
+                  "AtPose",
+                  "HandEmpty"
+                ]
+              }
+            },
+            "L3-feedback": {
+              "mode": "feedback",
+              "passed": true,
+              "n_episodes": 10,
+              "n_success": 10,
+              "success_rate": 1.0,
+              "wilson_95_ci": [
+                0.7224672001371107,
+                0.9999999999999999
+              ],
+              "safety_stops": 0,
+              "safety_upper_95": 0.2588655508930523,
+              "sprt_decision": null,
+              "mean_rel_pose_error_m": 0.009149477518653531,
+              "mean_internal_force_n": 32.006544419712796,
+              "min_arm_distance_m": 0.08622977442702678,
+              "max_tilt_deg": 0.9915642987603226,
+              "elapsed_s": 169.64550934699946,
+              "episodes": [
+                {
+                  "scene_id": "feedback_0000",
+                  "seed": 2050108308,
+                  "mirror": false,
+                  "mass_scale": 1.1667,
+                  "friction_scale": 1.2466,
+                  "pose_noise_xy_m": [
+                    0.00377,
+                    -0.00191
+                  ],
+                  "control_delay_steps": 1,
+                  "passed": true,
+                  "reason": "",
+                  "safety_stopped": false,
+                  "max_force_n": 18.431,
+                  "internal_force_n": 32.004,
+                  "rel_pose_error_m": 0.00768,
+                  "max_tilt_deg": 0.6,
+                  "min_arm_distance_m": 0.0869
+                },
+                {
+                  "scene_id": "feedback_0001",
+                  "seed": 1992641863,
+                  "mirror": true,
+                  "mass_scale": 0.9533,
+                  "friction_scale": 1.0476,
+                  "pose_noise_xy_m": [
+                    -0.00325,
+                    -0.00251
+                  ],
+                  "control_delay_steps": 1,
+                  "passed": true,
+                  "reason": "",
+                  "safety_stopped": false,
+                  "max_force_n": 23.622,
+                  "internal_force_n": 32.453,
+                  "rel_pose_error_m": 0.00964,
+                  "max_tilt_deg": 0.93,
+                  "min_arm_distance_m": 0.0865
+                },
+                {
+                  "scene_id": "feedback_0002",
+                  "seed": 1739244570,
+                  "mirror": false,
+                  "mass_scale": 1.098,
+                  "friction_scale": 1.0049,
+                  "pose_noise_xy_m": [
+                    -0.00339,
+                    -0.00073
+                  ],
+                  "control_delay_steps": 0,
+                  "passed": true,
+                  "reason": "",
+                  "safety_stopped": false,
+                  "max_force_n": 11.532,
+                  "internal_force_n": 32.017,
+                  "rel_pose_error_m": 0.00917,
+                  "max_tilt_deg": 0.635,
+                  "min_arm_distance_m": 0.0867
+                },
+                {
+                  "scene_id": "feedback_0003",
+                  "seed": 1351554940,
+                  "mirror": true,
+                  "mass_scale": 1.0235,
+                  "friction_scale": 1.1344,
+                  "pose_noise_xy_m": [
+                    0.00276,
+                    -0.00187
+                  ],
+                  "control_delay_steps": 0,
+                  "passed": true,
+                  "reason": "",
+                  "safety_stopped": false,
+                  "max_force_n": 20.777,
+                  "internal_force_n": 32.073,
+                  "rel_pose_error_m": 0.00953,
+                  "max_tilt_deg": 0.992,
+                  "min_arm_distance_m": 0.0865
+                },
+                {
+                  "scene_id": "feedback_0004",
+                  "seed": 457896277,
+                  "mirror": false,
+                  "mass_scale": 0.8072,
+                  "friction_scale": 1.2364,
+                  "pose_noise_xy_m": [
+                    0.00181,
+                    -0.00442
+                  ],
+                  "control_delay_steps": 1,
+                  "passed": true,
+                  "reason": "",
+                  "safety_stopped": false,
+                  "max_force_n": 16.214,
+                  "internal_force_n": 32.274,
+                  "rel_pose_error_m": 0.00911,
+                  "max_tilt_deg": 0.713,
+                  "min_arm_distance_m": 0.0862
+                },
+                {
+                  "scene_id": "feedback_0005",
+                  "seed": 1091714616,
+                  "mirror": true,
+                  "mass_scale": 1.1156,
+                  "friction_scale": 0.8907,
+                  "pose_noise_xy_m": [
+                    -0.00463,
+                    -0.00422
+                  ],
+                  "control_delay_steps": 1,
+                  "passed": true,
+                  "reason": "",
+                  "safety_stopped": false,
+                  "max_force_n": 19.263,
+                  "internal_force_n": 31.684,
+                  "rel_pose_error_m": 0.00945,
+                  "max_tilt_deg": 0.985,
+                  "min_arm_distance_m": 0.0867
+                },
+                {
+                  "scene_id": "feedback_0006",
+                  "seed": 1895346784,
+                  "mirror": false,
+                  "mass_scale": 1.1491,
+                  "friction_scale": 1.0436,
+                  "pose_noise_xy_m": [
+                    0.00451,
+                    0.00152
+                  ],
+                  "control_delay_steps": 0,
+                  "passed": true,
+                  "reason": "",
+                  "safety_stopped": false,
+                  "max_force_n": 12.064,
+                  "internal_force_n": 32.151,
+                  "rel_pose_error_m": 0.00879,
+                  "max_tilt_deg": 0.937,
+                  "min_arm_distance_m": 0.0867
+                },
+                {
+                  "scene_id": "feedback_0007",
+                  "seed": 168300579,
+                  "mirror": true,
+                  "mass_scale": 0.9635,
+                  "friction_scale": 1.1255,
+                  "pose_noise_xy_m": [
+                    0.00053,
+                    0.00127
+                  ],
+                  "control_delay_steps": 1,
+                  "passed": true,
+                  "reason": "",
+                  "safety_stopped": false,
+                  "max_force_n": 23.541,
+                  "internal_force_n": 31.977,
+                  "rel_pose_error_m": 0.00951,
+                  "max_tilt_deg": 0.969,
+                  "min_arm_distance_m": 0.0864
+                },
+                {
+                  "scene_id": "feedback_0008",
+                  "seed": 1038225000,
+                  "mirror": false,
+                  "mass_scale": 0.8158,
+                  "friction_scale": 0.7633,
+                  "pose_noise_xy_m": [
+                    0.0011,
+                    0.00011
+                  ],
+                  "control_delay_steps": 1,
+                  "passed": true,
+                  "reason": "",
+                  "safety_stopped": false,
+                  "max_force_n": 14.279,
+                  "internal_force_n": 31.589,
+                  "rel_pose_error_m": 0.00906,
+                  "max_tilt_deg": 0.678,
+                  "min_arm_distance_m": 0.0867
+                },
+                {
+                  "scene_id": "feedback_0009",
+                  "seed": 887480595,
+                  "mirror": true,
+                  "mass_scale": 0.8286,
+                  "friction_scale": 1.1401,
+                  "pose_noise_xy_m": [
+                    0.00062,
+                    -0.00305
+                  ],
+                  "control_delay_steps": 1,
+                  "passed": true,
+                  "reason": "",
+                  "safety_stopped": false,
+                  "max_force_n": 19.243,
+                  "internal_force_n": 31.843,
+                  "rel_pose_error_m": 0.00956,
+                  "max_tilt_deg": 0.853,
+                  "min_arm_distance_m": 0.0864
+                }
+              ]
+            },
+            "L3-confirmation": {
+              "mode": "confirmation",
+              "passed": true,
+              "n_episodes": 24,
+              "n_success": 24,
+              "success_rate": 1.0,
+              "wilson_95_ci": [
+                0.8620237953250198,
+                1.0
+              ],
+              "safety_stops": 0,
+              "safety_upper_95": 0.11734615615494881,
+              "sprt_decision": {
+                "decision": "accept_h1",
+                "llr": 2.8267928557532027,
+                "upper_bound": 2.772588722239781,
+                "lower_bound": -1.5581446180465497,
+                "n": 24,
+                "k": 24
+              },
+              "mean_rel_pose_error_m": 0.009319160277005726,
+              "mean_internal_force_n": 32.121603130077624,
+              "min_arm_distance_m": 0.08615693136455987,
+              "max_tilt_deg": 0.9774751559245927,
+              "elapsed_s": 402.27767361400765,
+              "episodes": [
+                {
+                  "scene_id": "confirmation_0000",
+                  "seed": 2093574258,
+                  "mirror": false,
+                  "mass_scale": 0.987,
+                  "friction_scale": 0.7279,
+                  "pose_noise_xy_m": [
+                    0.00096,
+                    -0.00393
+                  ],
+                  "control_delay_steps": 1,
+                  "passed": true,
+                  "reason": "",
+                  "safety_stopped": false,
+                  "max_force_n": 12.392,
+                  "internal_force_n": 32.408,
+                  "rel_pose_error_m": 0.00965,
+                  "max_tilt_deg": 0.738,
+                  "min_arm_distance_m": 0.0865
+                },
+                {
+                  "scene_id": "confirmation_0001",
+                  "seed": 1606966161,
+                  "mirror": true,
+                  "mass_scale": 0.8712,
+                  "friction_scale": 0.9842,
+                  "pose_noise_xy_m": [
+                    -0.00143,
+                    -0.00189
+                  ],
+                  "control_delay_steps": 0,
+                  "passed": true,
+                  "reason": "",
+                  "safety_stopped": false,
+                  "max_force_n": 17.859,
+                  "internal_force_n": 32.55,
+                  "rel_pose_error_m": 0.00949,
+                  "max_tilt_deg": 0.926,
+                  "min_arm_distance_m": 0.0865
+                },
+                {
+                  "scene_id": "confirmation_0002",
+                  "seed": 759332218,
+                  "mirror": false,
+                  "mass_scale": 0.9572,
+                  "friction_scale": 1.1008,
+                  "pose_noise_xy_m": [
+                    0.00075,
+                    -0.0018
+                  ],
+                  "control_delay_steps": 0,
+                  "passed": true,
+                  "reason": "",
+                  "safety_stopped": false,
+                  "max_force_n": 21.944,
+                  "internal_force_n": 32.257,
+                  "rel_pose_error_m": 0.00792,
+                  "max_tilt_deg": 0.673,
+                  "min_arm_distance_m": 0.0864
+                },
+                {
+                  "scene_id": "confirmation_0003",
+                  "seed": 447479769,
+                  "mirror": true,
+                  "mass_scale": 1.0288,
+                  "friction_scale": 1.2948,
+                  "pose_noise_xy_m": [
+                    0.00429,
+                    -0.00409
+                  ],
+                  "control_delay_steps": 1,
+                  "passed": true,
+                  "reason": "",
+                  "safety_stopped": false,
+                  "max_force_n": 23.89,
+                  "internal_force_n": 32.081,
+                  "rel_pose_error_m": 0.01019,
+                  "max_tilt_deg": 0.692,
+                  "min_arm_distance_m": 0.0862
+                },
+                {
+                  "scene_id": "confirmation_0004",
+                  "seed": 1895288932,
+                  "mirror": false,
+                  "mass_scale": 0.934,
+                  "friction_scale": 0.7694,
+                  "pose_noise_xy_m": [
+                    0.00344,
+                    0.00288
+                  ],
+                  "control_delay_steps": 0,
+                  "passed": true,
+                  "reason": "",
+                  "safety_stopped": false,
+                  "max_force_n": 13.333,
+                  "internal_force_n": 32.268,
+                  "rel_pose_error_m": 0.0098,
+                  "max_tilt_deg": 0.709,
+                  "min_arm_distance_m": 0.0865
+                },
+                {
+                  "scene_id": "confirmation_0005",
+                  "seed": 683666751,
+                  "mirror": true,
+                  "mass_scale": 1.1354,
+                  "friction_scale": 1.0861,
+                  "pose_noise_xy_m": [
+                    -0.00288,
+                    0.00112
+                  ],
+                  "control_delay_steps": 1,
+                  "passed": true,
+                  "reason": "",
+                  "safety_stopped": false,
+                  "max_force_n": 22.732,
+                  "internal_force_n": 31.788,
+                  "rel_pose_error_m": 0.0097,
+                  "max_tilt_deg": 0.701,
+                  "min_arm_distance_m": 0.0871
+                },
+                {
+                  "scene_id": "confirmation_0006",
+                  "seed": 1276823009,
+                  "mirror": false,
+                  "mass_scale": 0.8262,
+                  "friction_scale": 1.1797,
+                  "pose_noise_xy_m": [
+                    0.00174,
+                    -0.00061
+                  ],
+                  "control_delay_steps": 1,
+                  "passed": true,
+                  "reason": "",
+                  "safety_stopped": false,
+                  "max_force_n": 17.457,
+                  "internal_force_n": 32.194,
+                  "rel_pose_error_m": 0.00937,
+                  "max_tilt_deg": 0.71,
+                  "min_arm_distance_m": 0.0863
+                },
+                {
+                  "scene_id": "confirmation_0007",
+                  "seed": 991534483,
+                  "mirror": true,
+                  "mass_scale": 0.9316,
+                  "friction_scale": 1.2847,
+                  "pose_noise_xy_m": [
+                    0.00439,
+                    -0.00322
+                  ],
+                  "control_delay_steps": 1,
+                  "passed": true,
+                  "reason": "",
+                  "safety_stopped": false,
+                  "max_force_n": 18.861,
+                  "internal_force_n": 31.984,
+                  "rel_pose_error_m": 0.00973,
+                  "max_tilt_deg": 0.806,
+                  "min_arm_distance_m": 0.0862
+                },
+                {
+                  "scene_id": "confirmation_0008",
+                  "seed": 743362097,
+                  "mirror": false,
+                  "mass_scale": 1.0225,
+                  "friction_scale": 1.1031,
+                  "pose_noise_xy_m": [
+                    0.00301,
+                    -0.00082
+                  ],
+                  "control_delay_steps": 1,
+                  "passed": true,
+                  "reason": "",
+                  "safety_stopped": false,
+                  "max_force_n": 12.053,
+                  "internal_force_n": 32.508,
+                  "rel_pose_error_m": 0.0091,
+                  "max_tilt_deg": 0.654,
+                  "min_arm_distance_m": 0.0864
+                },
+                {
+                  "scene_id": "confirmation_0009",
+                  "seed": 1979939560,
+                  "mirror": true,
+                  "mass_scale": 1.0874,
+                  "friction_scale": 1.0939,
+                  "pose_noise_xy_m": [
+                    -0.00264,
+                    -0.00127
+                  ],
+                  "control_delay_steps": 1,
+                  "passed": true,
+                  "reason": "",
+                  "safety_stopped": false,
+                  "max_force_n": 16.366,
+                  "internal_force_n": 32.198,
+                  "rel_pose_error_m": 0.00959,
+                  "max_tilt_deg": 0.691,
+                  "min_arm_distance_m": 0.087
+                },
+                {
+                  "scene_id": "confirmation_0010",
+                  "seed": 1849419537,
+                  "mirror": false,
+                  "mass_scale": 1.0889,
+                  "friction_scale": 0.954,
+                  "pose_noise_xy_m": [
+                    -0.0029,
+                    0.0047
+                  ],
+                  "control_delay_steps": 0,
+                  "passed": true,
+                  "reason": "",
+                  "safety_stopped": false,
+                  "max_force_n": 20.316,
+                  "internal_force_n": 32.204,
+                  "rel_pose_error_m": 0.00796,
+                  "max_tilt_deg": 0.646,
+                  "min_arm_distance_m": 0.0867
+                },
+                {
+                  "scene_id": "confirmation_0011",
+                  "seed": 1363400283,
+                  "mirror": true,
+                  "mass_scale": 0.8991,
+                  "friction_scale": 0.7612,
+                  "pose_noise_xy_m": [
+                    0.00188,
+                    -0.00275
+                  ],
+                  "control_delay_steps": 0,
+                  "passed": true,
+                  "reason": "",
+                  "safety_stopped": false,
+                  "max_force_n": 21.624,
+                  "internal_force_n": 32.18,
+                  "rel_pose_error_m": 0.00954,
+                  "max_tilt_deg": 0.682,
+                  "min_arm_distance_m": 0.0871
+                },
+                {
+                  "scene_id": "confirmation_0012",
+                  "seed": 2047063254,
+                  "mirror": false,
+                  "mass_scale": 1.1614,
+                  "friction_scale": 1.2531,
+                  "pose_noise_xy_m": [
+                    -0.00133,
+                    0.00254
+                  ],
+                  "control_delay_steps": 1,
+                  "passed": true,
+                  "reason": "",
+                  "safety_stopped": false,
+                  "max_force_n": 15.68,
+                  "internal_force_n": 31.686,
+                  "rel_pose_error_m": 0.00735,
+                  "max_tilt_deg": 0.618,
+                  "min_arm_distance_m": 0.087
+                },
+                {
+                  "scene_id": "confirmation_0013",
+                  "seed": 960753542,
+                  "mirror": true,
+                  "mass_scale": 0.9575,
+                  "friction_scale": 1.1349,
+                  "pose_noise_xy_m": [
+                    0.00463,
+                    -0.00458
+                  ],
+                  "control_delay_steps": 0,
+                  "passed": true,
+                  "reason": "",
+                  "safety_stopped": false,
+                  "max_force_n": 21.379,
+                  "internal_force_n": 32.32,
+                  "rel_pose_error_m": 0.00959,
+                  "max_tilt_deg": 0.903,
+                  "min_arm_distance_m": 0.0864
+                },
+                {
+                  "scene_id": "confirmation_0014",
+                  "seed": 654429555,
+                  "mirror": false,
+                  "mass_scale": 1.1952,
+                  "friction_scale": 1.1328,
+                  "pose_noise_xy_m": [
+                    -0.00241,
+                    0.00449
+                  ],
+                  "control_delay_steps": 1,
+                  "passed": true,
+                  "reason": "",
+                  "safety_stopped": false,
+                  "max_force_n": 17.761,
+                  "internal_force_n": 31.87,
+                  "rel_pose_error_m": 0.00904,
+                  "max_tilt_deg": 0.651,
+                  "min_arm_distance_m": 0.0865
+                },
+                {
+                  "scene_id": "confirmation_0015",
+                  "seed": 1831694733,
+                  "mirror": true,
+                  "mass_scale": 1.1777,
+                  "friction_scale": 0.7399,
+                  "pose_noise_xy_m": [
+                    -0.00371,
+                    -0.00286
+                  ],
+                  "control_delay_steps": 0,
+                  "passed": true,
+                  "reason": "",
+                  "safety_stopped": false,
+                  "max_force_n": 23.086,
+                  "internal_force_n": 31.652,
+                  "rel_pose_error_m": 0.00941,
+                  "max_tilt_deg": 0.866,
+                  "min_arm_distance_m": 0.0867
+                },
+                {
+                  "scene_id": "confirmation_0016",
+                  "seed": 1555539999,
+                  "mirror": false,
+                  "mass_scale": 1.0111,
+                  "friction_scale": 0.7397,
+                  "pose_noise_xy_m": [
+                    -0.00466,
+                    0.00402
+                  ],
+                  "control_delay_steps": 1,
+                  "passed": true,
+                  "reason": "",
+                  "safety_stopped": false,
+                  "max_force_n": 12.722,
+                  "internal_force_n": 31.99,
+                  "rel_pose_error_m": 0.00947,
+                  "max_tilt_deg": 0.663,
+                  "min_arm_distance_m": 0.0866
+                },
+                {
+                  "scene_id": "confirmation_0017",
+                  "seed": 1201683653,
+                  "mirror": true,
+                  "mass_scale": 0.8971,
+                  "friction_scale": 1.0854,
+                  "pose_noise_xy_m": [
+                    -0.00498,
+                    -0.00068
+                  ],
+                  "control_delay_steps": 0,
+                  "passed": true,
+                  "reason": "",
+                  "safety_stopped": false,
+                  "max_force_n": 20.11,
+                  "internal_force_n": 31.841,
+                  "rel_pose_error_m": 0.00951,
+                  "max_tilt_deg": 0.907,
+                  "min_arm_distance_m": 0.0866
+                },
+                {
+                  "scene_id": "confirmation_0018",
+                  "seed": 543370470,
+                  "mirror": false,
+                  "mass_scale": 1.1057,
+                  "friction_scale": 1.286,
+                  "pose_noise_xy_m": [
+                    0.00021,
+                    0.00473
+                  ],
+                  "control_delay_steps": 1,
+                  "passed": true,
+                  "reason": "",
+                  "safety_stopped": false,
+                  "max_force_n": 12.164,
+                  "internal_force_n": 32.317,
+                  "rel_pose_error_m": 0.00874,
+                  "max_tilt_deg": 0.657,
+                  "min_arm_distance_m": 0.0863
+                },
+                {
+                  "scene_id": "confirmation_0019",
+                  "seed": 938625073,
+                  "mirror": true,
+                  "mass_scale": 1.0119,
+                  "friction_scale": 1.2067,
+                  "pose_noise_xy_m": [
+                    0.00307,
+                    -0.00194
+                  ],
+                  "control_delay_steps": 1,
+                  "passed": true,
+                  "reason": "",
+                  "safety_stopped": false,
+                  "max_force_n": 14.714,
+                  "internal_force_n": 32.31,
+                  "rel_pose_error_m": 0.00961,
+                  "max_tilt_deg": 0.977,
+                  "min_arm_distance_m": 0.0863
+                },
+                {
+                  "scene_id": "confirmation_0020",
+                  "seed": 1705891006,
+                  "mirror": false,
+                  "mass_scale": 0.8415,
+                  "friction_scale": 0.7797,
+                  "pose_noise_xy_m": [
+                    -0.00373,
+                    0.00012
+                  ],
+                  "control_delay_steps": 0,
+                  "passed": true,
+                  "reason": "",
+                  "safety_stopped": false,
+                  "max_force_n": 18.952,
+                  "internal_force_n": 31.729,
+                  "rel_pose_error_m": 0.00946,
+                  "max_tilt_deg": 0.712,
+                  "min_arm_distance_m": 0.0867
+                },
+                {
+                  "scene_id": "confirmation_0021",
+                  "seed": 954764375,
+                  "mirror": true,
+                  "mass_scale": 1.051,
+                  "friction_scale": 0.9619,
+                  "pose_noise_xy_m": [
+                    0.00055,
+                    -0.00211
+                  ],
+                  "control_delay_steps": 1,
+                  "passed": true,
+                  "reason": "",
+                  "safety_stopped": false,
+                  "max_force_n": 16.391,
+                  "internal_force_n": 32.48,
+                  "rel_pose_error_m": 0.00987,
+                  "max_tilt_deg": 0.709,
+                  "min_arm_distance_m": 0.0866
+                },
+                {
+                  "scene_id": "confirmation_0022",
+                  "seed": 38451280,
+                  "mirror": false,
+                  "mass_scale": 0.8774,
+                  "friction_scale": 1.2492,
+                  "pose_noise_xy_m": [
+                    -0.00283,
+                    -0.00086
+                  ],
+                  "control_delay_steps": 0,
+                  "passed": true,
+                  "reason": "",
+                  "safety_stopped": false,
+                  "max_force_n": 12.577,
+                  "internal_force_n": 31.911,
+                  "rel_pose_error_m": 0.0098,
+                  "max_tilt_deg": 0.73,
+                  "min_arm_distance_m": 0.0862
+                },
+                {
+                  "scene_id": "confirmation_0023",
+                  "seed": 739491306,
+                  "mirror": true,
+                  "mass_scale": 0.8428,
+                  "friction_scale": 1.0434,
+                  "pose_noise_xy_m": [
+                    0.0016,
+                    -0.00262
+                  ],
+                  "control_delay_steps": 0,
+                  "passed": true,
+                  "reason": "",
+                  "safety_stopped": false,
+                  "max_force_n": 18.079,
+                  "internal_force_n": 32.193,
+                  "rel_pose_error_m": 0.00976,
+                  "max_tilt_deg": 0.845,
+                  "min_arm_distance_m": 0.0864
+                }
+              ]
+            }
+          },
+          "passed": true,
+          "requested": [
+            "L0",
+            "L1",
+            "L2",
+            "L2.5",
+            "L3-feedback",
+            "L3-confirmation"
+          ],
+          "full": true,
+          "timestamp": "2026-11-29T18:11:08+0800"
+        },
+        "state_hash_before": "121c4f44047ab1222b2799207dad66a440fe2f101f91fa7128e6579c26686a8d",
+        "state_hash_after": "121c4f44047ab1222b2799207dad66a440fe2f101f91fa7128e6579c26686a8d",
+        "state_hash_unchanged": true
+      },
+      "last_failure": null,
+      "registry_dir": "artifacts/m6_full/20261129_175950_00/registry"
+    }
+  ]
+}
