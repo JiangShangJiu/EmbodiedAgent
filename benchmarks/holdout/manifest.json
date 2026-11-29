@@ -1,0 +1,15 @@
+{
+  "dataset": "embodied_agent_m7_holdout",
+  "version": 1,
+  "n": 100,
+  "root_seed": 20261129,
+  "stream": "holdout",
+  "generator": "embodied_agent.validation.l3_distribution.generate_perturbations",
+  "scene_config": "configs/scene_t1_tray.yaml",
+  "scene_config_sha256": "a8179f1808b97c98e50763376954f397af62709e041ec5073d0b1948f10850c0",
+  "sha256_jsonl": "dbc95a2244ad1e614ce7f006354caeb31171d5f7f36f4343586ca5c3707c7771",
+  "created_at": "2026-11-29T15:58:46+0800",
+  "python": "3.11.7",
+  "mujoco": "3.4.0",
+  "protocol_note": "Generated after M4 code completion; M4's pre-registration ordering is a documented process deviation. M5/M6 must not read this file; M7 runs it exactly once and appends the access entry to ACCESS_LOG.md."
+}

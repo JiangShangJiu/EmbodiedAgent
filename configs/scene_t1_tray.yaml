@@ -1,0 +1,22 @@
+# T1: bimanual tray/pan co-carry.
+scene_id: t1_tray
+tray_object: tray
+target_region:
+  # Table-plane rectangle; the tray projection must be fully inside.
+  x_min: -0.25
+  x_max: 0.25
+  y_min: -0.20
+  y_max: 0.20
+  z_min: 0.74
+  z_max: 0.90
+success:
+  settle_time_s: 1.0
+  upright_tol_deg: 5.0
+  max_slip_m: 0.002
+  require_both_arms_at_release: true
+  require_coholding_during_transport: true
+distribution:
+  mass_scale: [0.8, 1.2]
+  friction_scale: [0.7, 1.3]
+  pose_noise_m: 0.005
+  mirror: true

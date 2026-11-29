@@ -1,0 +1,88 @@
+skill:
+  schema_version: "2.0"
+  name: dsl_pick
+  version: "0.1.0"
+  description: "Single-arm grasp and lift skill (baseline library)."
+  scope:
+    object_kinds: [box]
+    arms: [left, right]
+  arms:
+    mode: left
+    roles:
+      left: picker
+  parameters:
+    - {name: arm, type: arm}
+    - {name: o, type: movable}
+    - {name: p, type: pose}
+    - {name: g, type: grasp}
+    - {name: q, type: joint_config}
+  preconditions:
+    - {pred: Arm, args: [arm]}
+    - {pred: AtPose, args: [o, p]}
+    - {pred: HandEmpty, args: [arm]}
+    - {pred: Graspable, args: [o]}
+    - {pred: Reachable, args: [arm, o, g]}
+    - {pred: AtConf, args: [arm, q]}
+  effects:
+    add:
+      - {pred: Holding, args: [arm, o, g]}
+    del:
+      - {pred: AtPose, args: [o, p]}
+      - {pred: HandEmpty, args: [arm]}
+  streams:
+    - name: sample-pick-grasp
+      domain:
+        - {pred: Arm, args: [arm]}
+        - {pred: Movable, args: [o]}
+        - {pred: Graspable, args: [o]}
+      inputs: [arm, o]
+      outputs: [g]
+      certified:
+        - {pred: Graspable, args: [o]}
+        - {pred: Reachable, args: [arm, o, g]}
+      sampler: contact_grasp
+      params:
+        approach: top
+        contact_height_ratio: 0.5
+        opening_m: 0.06
+    - name: sample-pick-ik
+      domain:
+        - {pred: Arm, args: [arm]}
+        - {pred: Movable, args: [o]}
+        - {pred: Pose, args: [o, p]}
+        - {pred: Grasp, args: [arm, o, g]}
+      inputs: [arm, o, p, g]
+      outputs: [q]
+      certified:
+        - {pred: AtConf, args: [arm, q]}
+        - {pred: Reachable, args: [arm, o, g]}
+      sampler: dual_arm_ik
+      params:
+        seed: 0
+        max_restarts: 8
+  execution:
+    - primitive: MoveToPose
+      arms: [left]
+      frame: world
+      target: g
+      timeout_s: 8.0
+    - primitive: Grasp
+      arms: [left]
+      frame: world
+      timeout_s: 3.0
+    - primitive: MoveRelative
+      arms: [left]
+      frame: world
+      offset: [0.0, 0.0, 0.06]
+      timeout_s: 3.0
+  validation:
+    static: [schema, types, predicates, arms_bound]
+    geometric: [ik_single, path_collision]
+    physical:
+      allowed_contacts: [[left_finger, o], [o, table]]
+      max_force_n: 30.0
+      sync_tolerance_ms: 20
+    effect:
+      checks:
+        - {pred: Holding, args: [arm, o, g]}
+      coverage: [Holding, AtPose, HandEmpty]

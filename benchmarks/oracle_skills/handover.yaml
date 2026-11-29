@@ -1,0 +1,98 @@
+skill:
+  schema_version: "2.0"
+  name: oracle_handover
+  version: "0.1.0"
+  description: "Human-authored Oracle DSL v2 skill for dual-arm contact handover with MaintainConstraint (T2 reference; isolated)."
+  scope:
+    object_kinds: [box]
+    mass_kg: [0.02, 0.5]
+    friction: [0.4, 1.5]
+  arms:
+    mode: both
+    roles:
+      left: giver
+      right: receiver
+  load_share: {left: 0.5, right: 0.5}
+  parameters:
+    - {name: a_giver, type: arm}
+    - {name: a_receiver, type: arm}
+    - {name: o, type: movable}
+    - {name: p_handoff, type: pose}
+    - {name: g_left, type: grasp}
+    - {name: g_right, type: grasp}
+    - {name: rel, type: relative_pose}
+  preconditions:
+    - {pred: Arm, args: [a_giver]}
+    - {pred: Arm, args: [a_receiver]}
+    - {pred: Movable, args: [o]}
+    - {pred: Holding, args: [a_giver, o, g_left]}
+    - {pred: HandEmpty, args: [a_receiver]}
+    - {pred: Graspable, args: [o]}
+    - {pred: Reachable, args: [a_receiver, o, g_right]}
+    - {pred: RelativePose, args: [rel, g_left, g_right]}
+  effects:
+    add:
+      - {pred: Holding, args: [a_receiver, o, g_right]}
+      - {pred: HandEmpty, args: [a_giver]}
+    del:
+      - {pred: Holding, args: [a_giver, o, g_left]}
+      - {pred: HandEmpty, args: [a_receiver]}
+  streams:
+    - name: sample-receiver-grasp
+      domain:
+        - {pred: Arm, args: [a_receiver]}
+        - {pred: Movable, args: [o]}
+        - {pred: Graspable, args: [o]}
+      inputs: [a_receiver, o]
+      outputs: [g_right]
+      certified:
+        - {pred: Reachable, args: [a_receiver, o, g_right]}
+      sampler: contact_grasp
+      params:
+        approach: near_side
+        contact_height_ratio: 0.5
+        opening_m: 0.06
+    - name: compute-handoff-rel
+      domain:
+        - {pred: Grasp, args: [a_giver, o, g_left]}
+        - {pred: Grasp, args: [a_receiver, o, g_right]}
+      inputs: [g_left, g_right]
+      outputs: [rel]
+      certified:
+        - {pred: RelativePose, args: [rel, g_left, g_right]}
+      sampler: relative_pose
+      params:
+        frame: world
+  execution:
+    - primitive: Handover
+      arms: [left, right]
+      frame: world
+      target: g_right
+      stiffness: {translation: [600, 600, 400], rotation: [50, 50, 50]}
+      sync: {mode: coordinated, tolerance_ms: 20}
+      timeout_s: 8.0
+    - primitive: MaintainConstraint
+      arms: [left, right]
+      frame: world
+      constraint: relative_pose
+      relative_pose: rel
+      stiffness: {translation: [600, 600, 600], rotation: [60, 60, 60]}
+      sync: {mode: coordinated, tolerance_ms: 20}
+      duration_s: 0.3
+      timeout_s: 3.0
+    - primitive: Observe
+      arms: [left, right]
+      frame: world
+      timeout_s: 2.0
+  validation:
+    static: [schema, types, predicates, arms_bound, sync_declared, load_share_sums_to_one, limits_within_global]
+    geometric: [ik_both, closed_chain_ik, arm_arm_collision]
+    physical:
+      allowed_contacts: [[left_finger, o], [right_finger, o], [o, table]]
+      max_force_n: 30.0
+      sync_tolerance_ms: 20
+    effect:
+      checks:
+        - {pred: Holding, args: [a_receiver, o, g_right]}
+        - {pred: HandEmpty, args: [a_giver]}
+      coverage: [Holding, HandEmpty]

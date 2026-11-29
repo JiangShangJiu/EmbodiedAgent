@@ -1,0 +1,71 @@
+skill:
+  schema_version: "2.0"
+  name: dsl_place
+  version: "0.1.0"
+  description: "Single-arm place and retreat skill (baseline library)."
+  scope:
+    object_kinds: [box]
+    arms: [left, right]
+  arms:
+    mode: left
+    roles:
+      left: placer
+  parameters:
+    - {name: arm, type: arm}
+    - {name: o, type: movable}
+    - {name: p_goal, type: pose}
+    - {name: g, type: grasp}
+    - {name: q, type: joint_config}
+  preconditions:
+    - {pred: Arm, args: [arm]}
+    - {pred: Holding, args: [arm, o, g]}
+    - {pred: Reachable, args: [arm, o, g]}
+    - {pred: AtConf, args: [arm, q]}
+  effects:
+    add:
+      - {pred: AtPose, args: [o, p_goal]}
+      - {pred: HandEmpty, args: [arm]}
+    del:
+      - {pred: Holding, args: [arm, o, g]}
+  streams:
+    - name: sample-place-ik
+      domain:
+        - {pred: Arm, args: [arm]}
+        - {pred: Movable, args: [o]}
+        - {pred: Pose, args: [o, p_goal]}
+        - {pred: Grasp, args: [arm, o, g]}
+      inputs: [arm, o, p_goal, g]
+      outputs: [q]
+      certified:
+        - {pred: AtConf, args: [arm, q]}
+        - {pred: Reachable, args: [arm, o, g]}
+      sampler: dual_arm_ik
+      params:
+        seed: 0
+        max_restarts: 8
+  execution:
+    - primitive: MoveJoint
+      arms: [left]
+      frame: world
+      target: q
+      timeout_s: 8.0
+    - primitive: Release
+      arms: [left]
+      frame: world
+      timeout_s: 3.0
+    - primitive: MoveRelative
+      arms: [left]
+      frame: world
+      offset: [0.0, 0.0, 0.08]
+      timeout_s: 3.0
+  validation:
+    static: [schema, types, predicates, arms_bound]
+    geometric: [ik_single, path_collision]
+    physical:
+      allowed_contacts: [[left_finger, o], [o, table]]
+      max_force_n: 30.0
+      sync_tolerance_ms: 20
+    effect:
+      checks:
+        - {pred: AtPose, args: [o, p_goal], position_tol_m: 0.005, orientation_tol_deg: 5.0}
+      coverage: [AtPose, HandEmpty, Holding]

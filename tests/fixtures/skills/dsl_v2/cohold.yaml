@@ -1,0 +1,79 @@
+skill:
+  schema_version: "2.0"
+  name: dsl_cohold
+  version: "0.1.0"
+  description: "DSL v2 restatement of dual-arm Cohold."
+  scope:
+    object_kinds: [tray]
+  arms:
+    mode: both
+    roles:
+      left: holder
+      right: holder
+  parameters:
+    - {name: o, type: movable}
+    - {name: g_left, type: grasp}
+    - {name: g_right, type: grasp}
+    - {name: rel, type: relative_pose}
+    - {name: q_left, type: joint_config}
+    - {name: q_right, type: joint_config}
+  preconditions:
+    - {pred: HandEmpty, args: [left]}
+    - {pred: HandEmpty, args: [right]}
+    - {pred: BimanualCapable, args: [o]}
+    - {pred: Grasp, args: [left, o, g_left]}
+    - {pred: Grasp, args: [right, o, g_right]}
+    - {pred: RelPose, args: [rel]}
+    - {pred: ClosedChainConf, args: [q_left, q_right]}
+  effects:
+    add:
+      - {pred: CoHolding, args: [o, left, right, g_left, g_right]}
+    del:
+      - {pred: HandEmpty, args: [left]}
+      - {pred: HandEmpty, args: [right]}
+  streams:
+    - name: sample-dsl-closed-chain
+      domain:
+        - {pred: Movable, args: [o]}
+        - {pred: Grasp, args: [left, o, g_left]}
+        - {pred: Grasp, args: [right, o, g_right]}
+        - {pred: RelPose, args: [rel]}
+      inputs: [o, g_left, g_right, rel]
+      outputs: [q_left, q_right]
+      certified:
+        - {pred: ClosedChainConf, args: [q_left, q_right]}
+      sampler: closed_chain_ik
+      params:
+        tol_m: 0.005
+        tol_deg: 5.0
+  execution:
+    - primitive: MoveJoint
+      arms: [left]
+      frame: world
+      target: q_left
+      timeout_s: 8.0
+    - primitive: MoveJoint
+      arms: [right]
+      frame: world
+      target: q_right
+      timeout_s: 8.0
+    - primitive: Cohold
+      arms: [left, right]
+      frame: world
+      targets: {left: g_left, right: g_right}
+      relative_pose: rel
+      internal_force_n: 35.0
+      stiffness: {translation: [800, 800, 400], rotation: [50, 50, 50]}
+      timeout_s: 10.0
+  validation:
+    static: [schema, types, predicates, arms_bound, sync_declared]
+    geometric: [ik_both, closed_chain_ik, arm_arm_collision]
+    physical:
+      allowed_contacts: [[left_finger, o], [right_finger, o], [o, table]]
+      max_force_n: 45.0
+      sync_tolerance_ms: 20
+      internal_force_n: {min: 25.0, max: 45.0}
+    effect:
+      checks:
+        - {pred: CoHolding, args: [o, left, right, g_left, g_right]}
+      coverage: [CoHolding, HandEmpty]

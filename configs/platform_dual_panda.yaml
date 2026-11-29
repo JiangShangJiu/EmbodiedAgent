@@ -1,0 +1,38 @@
+# 2 x Franka Panda on a table, facing each other.
+panda_xml: "/home/xiaomeng/mujoco/mujoco_menagerie/franka_emika_panda/panda.xml"
+base_dx_m: 0.55
+base_z_m: 0.78
+table:
+  pos: [0.0, 0.0, 0.72]
+  size: [0.60, 0.40, 0.03]   # half extents
+timestep_s: 0.002
+home_pose: [0.0, -0.785, 0.0, -2.356, 0.0, 1.571, 0.785]
+finger_open: 0.04
+arm_torque_limits_nm: [87.0, 87.0, 87.0, 87.0, 12.0, 12.0, 12.0]
+objects:
+  tray:
+    kind: tray
+    size: [0.15, 0.10, 0.01]
+    # Menagerie gripper is ~1.25 N/finger at 50 mm opening, so 4.5 kg cannot be
+    # held in this simulation.  Use a 0.5 kg simulation proxy; the real T1 mass
+    # remains 4.5 kg and is listed separately for the hardware milestone.
+    mass_kg: 0.5
+    real_mass_kg: 4.5
+    friction: [0.8, 0.005, 0.0001]
+    pose: [0.0, 0.0, 0.765]
+    quat: [1.0, 0.0, 0.0, 0.0]
+    handle_spacing_m: 0.30
+  box:
+    kind: box
+    size: [0.025, 0.025, 0.025]
+    mass_kg: 0.1
+    friction: [0.8, 0.005, 0.0001]
+    pose: [0.30, 0.25, 0.777]
+    quat: [1.0, 0.0, 0.0, 0.0]
+  disk:
+    kind: cylinder
+    size: [0.055, 0.02]
+    mass_kg: 0.3
+    friction: [0.4, 0.005, 0.0001]
+    pose: [-0.30, 0.25, 0.770]
+    quat: [1.0, 0.0, 0.0, 0.0]

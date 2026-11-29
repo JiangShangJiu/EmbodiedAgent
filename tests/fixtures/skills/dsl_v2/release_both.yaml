@@ -1,0 +1,44 @@
+skill:
+  schema_version: "2.0"
+  name: dsl_release_both
+  version: "0.1.0"
+  description: "Dual-arm synchronous release and retreat skill."
+  scope:
+    object_kinds: [tray]
+  arms:
+    mode: both
+    roles:
+      left: releaser
+      right: releaser
+  sync: {mode: simultaneous, max_skew_ms: 20}
+  parameters:
+    - {name: o, type: movable}
+    - {name: g_left, type: grasp}
+    - {name: g_right, type: grasp}
+  preconditions:
+    - {pred: CoHolding, args: [o, left, right, g_left, g_right]}
+  effects:
+    add:
+      - {pred: HandEmpty, args: [left]}
+      - {pred: HandEmpty, args: [right]}
+    del:
+      - {pred: CoHolding, args: [o, left, right, g_left, g_right]}
+  streams: []
+  execution:
+    - primitive: Release
+      arms: [left, right]
+      frame: world
+      sync: {mode: simultaneous}
+      timeout_s: 5.0
+  validation:
+    static: [schema, types, predicates, arms_bound, sync_declared]
+    geometric: [ik_both, closed_chain_ik, arm_arm_collision]
+    physical:
+      allowed_contacts: [[left_finger, o], [right_finger, o], [o, table]]
+      max_force_n: 45.0
+      sync_tolerance_ms: 20
+    effect:
+      checks:
+        - {pred: HandEmpty, args: [left]}
+        - {pred: HandEmpty, args: [right]}
+      coverage: [HandEmpty, CoHolding]

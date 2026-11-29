@@ -1,0 +1,38 @@
+# 2 x Franka Panda T2 scenario: suspended slot receptacle + peg (4 mm radial gap).
+panda_xml: "/home/xiaomeng/mujoco/mujoco_menagerie/franka_emika_panda/panda.xml"
+base_dx_m: 0.55
+base_z_m: 0.78
+table:
+  pos: [0.0, 0.0, 0.72]
+  size: [0.60, 0.40, 0.03]
+timestep_s: 0.002
+home_pose: [0.0, -0.785, 0.0, -2.356, 0.0, 1.571, 0.785]
+finger_open: 0.04
+arm_torque_limits_nm: [87.0, 87.0, 87.0, 87.0, 12.0, 12.0, 12.0]
+# Menagerie's position-servo gripper is ~25x weaker than the real Franka Hand
+# (30-70 N).  T1 keeps the default scale 1.0; T2 uses 8x so the suspended 80 g
+# slot and 80 g peg are held firmly during insertion.  Hardware needs a
+# gripper force calibration; this is a simulation-only extension.
+gripper_force_scale: 8.0
+objects:
+  slot:
+    kind: slot
+    # Inner cavity half-width: 0.020 m (40 mm wide); outer half-width: 0.024 m (48 mm).
+    size: [0.020, 0.020, 0.025]
+    # 80 g simulation proxy: Menagerie's gripper provides only ~1.25 N/finger at
+    # a 50 mm opening, so a heavier side-grasped slot slips during transport.
+    # The real T2 receptacle is a later hardware calibration item.
+    mass_kg: 0.08
+    friction: [1.0, 0.005, 0.0001]
+    pose: [0.0, -0.18, 0.775]
+    quat: [1.0, 0.0, 0.0, 0.0]
+  peg:
+    kind: box
+    # 32 x 32 x 90 mm battery-like peg -> 4.0 mm radial clearance inside the
+    # 40 mm slot cavity.  The extra height keeps the parallel-gripper fingers
+    # above the slot mouth while the lower 20 mm is inserted.
+    size: [0.016, 0.016, 0.045]
+    mass_kg: 0.08
+    friction: [0.8, 0.005, 0.0001]
+    pose: [0.0, 0.18, 0.775]
+    quat: [1.0, 0.0, 0.0, 0.0]

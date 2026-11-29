@@ -1,0 +1,74 @@
+skill:
+  schema_version: "2.0"
+  name: dsl_coupled_move
+  version: "0.1.0"
+  description: "DSL v2 restatement of dual-arm CoupledMove while coholding."
+  scope:
+    object_kinds: [tray]
+  arms:
+    mode: both
+    roles:
+      left: holder
+      right: holder
+  parameters:
+    - {name: o, type: movable}
+    - {name: p_start, type: pose}
+    - {name: p_goal, type: pose}
+    - {name: g_left, type: grasp}
+    - {name: g_right, type: grasp}
+    - {name: rel, type: relative_pose}
+    - {name: traj_left, type: cartesian_path}
+    - {name: traj_right, type: cartesian_path}
+  preconditions:
+    - {pred: AtPose, args: [o, p_start]}
+    - {pred: CoHolding, args: [o, left, right, g_left, g_right]}
+    - {pred: BimanualGraspable, args: [o, g_left, g_right]}
+    - {pred: CoholdFeasible, args: [o, g_left, g_right, rel]}
+    - {pred: DualArmMotion, args: [traj_left, traj_right]}
+  effects:
+    add:
+      - {pred: AtPose, args: [o, p_goal]}
+    del:
+      - {pred: AtPose, args: [o, p_start]}
+  streams:
+    - name: sample-dsl-coupled-carry
+      domain:
+        - {pred: Movable, args: [o]}
+        - {pred: Pose, args: [o, p_start]}
+        - {pred: Pose, args: [o, p_goal]}
+      inputs: [o, p_start, p_goal]
+      outputs: [g_left, g_right, rel, traj_left, traj_right]
+      certified:
+        - {pred: BimanualGraspable, args: [o, g_left, g_right]}
+        - {pred: CoholdFeasible, args: [o, g_left, g_right, rel]}
+        - {pred: DualArmMotion, args: [traj_left, traj_right]}
+      sampler: bimanual_contact_carry
+      params:
+        approach: near_side
+        contact_height_ratio: 0.5
+        max_segment_m: 0.10
+        sync_tolerance_ms: 20
+        load_share: {left: 0.5, right: 0.5}
+  execution:
+    - primitive: BimanualMove
+      arms: [left, right]
+      frame: world
+      targets: {left: traj_left, right: traj_right}
+      maintain:
+        constraint: relative_pose
+        value: rel
+        tol: {position_m: 0.010, orientation_deg: 5.0}
+      stiffness: {translation: [150, 900, 900], rotation: [60, 60, 60]}
+      timeout_s: 20.0
+  validation:
+    static: [schema, types, predicates, arms_bound, sync_declared]
+    geometric: [ik_both, closed_chain_ik, arm_arm_collision, swept_object_collision]
+    physical:
+      allowed_contacts: [[left_finger, o], [right_finger, o], [o, table]]
+      max_force_n: 45.0
+      sync_tolerance_ms: 20
+      internal_force_n: {min: 25.0, max: 45.0}
+    effect:
+      checks:
+        - {pred: AtPose, args: [o, p_goal], position_tol_m: 0.005, orientation_tol_deg: 5.0}
+      coverage: [AtPose]

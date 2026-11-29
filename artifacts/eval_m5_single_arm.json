@@ -1,0 +1,817 @@
+{
+  "baseline": "single_arm_left",
+  "n": 50,
+  "success": 0,
+  "success_rate": 0.0,
+  "wilson_95_ci": [
+    6.938893903907228e-18,
+    0.07134759913335872
+  ],
+  "safety_stops": 23,
+  "safety_upper_95": 0.5852427590032403,
+  "split": "feedback",
+  "seed": 42,
+  "elapsed_s": 67.81974077224731,
+  "episodes": [
+    {
+      "scene_id": "feedback_0000",
+      "seed": 2050108308,
+      "passed": false,
+      "in_region": false,
+      "tilt_deg": 0.0,
+      "max_tray_z_m": 0.76,
+      "carried": false,
+      "safety_stops": 0,
+      "statuses": [
+        "success",
+        "success",
+        "success",
+        "success"
+      ]
+    },
+    {
+      "scene_id": "feedback_0001",
+      "seed": 1992641863,
+      "passed": false,
+      "in_region": false,
+      "tilt_deg": 0.0,
+      "max_tray_z_m": 0.76,
+      "carried": false,
+      "safety_stops": 1,
+      "statuses": [
+        "safety_stop",
+        "guard_triggered",
+        "success",
+        "success"
+      ]
+    },
+    {
+      "scene_id": "feedback_0002",
+      "seed": 1739244570,
+      "passed": false,
+      "in_region": false,
+      "tilt_deg": 0.0,
+      "max_tray_z_m": 0.76,
+      "carried": false,
+      "safety_stops": 0,
+      "statuses": [
+        "success",
+        "success",
+        "success",
+        "success"
+      ]
+    },
+    {
+      "scene_id": "feedback_0003",
+      "seed": 1351554940,
+      "passed": false,
+      "in_region": false,
+      "tilt_deg": 0.0,
+      "max_tray_z_m": 0.76,
+      "carried": false,
+      "safety_stops": 1,
+      "statuses": [
+        "safety_stop",
+        "guard_triggered",
+        "success",
+        "success"
+      ]
+    },
+    {
+      "scene_id": "feedback_0004",
+      "seed": 457896277,
+      "passed": false,
+      "in_region": false,
+      "tilt_deg": 0.0,
+      "max_tray_z_m": 0.76,
+      "carried": false,
+      "safety_stops": 0,
+      "statuses": [
+        "success",
+        "success",
+        "success",
+        "success"
+      ]
+    },
+    {
+      "scene_id": "feedback_0005",
+      "seed": 1091714616,
+      "passed": false,
+      "in_region": false,
+      "tilt_deg": 0.0,
+      "max_tray_z_m": 0.76,
+      "carried": false,
+      "safety_stops": 1,
+      "statuses": [
+        "safety_stop",
+        "guard_triggered",
+        "success",
+        "success"
+      ]
+    },
+    {
+      "scene_id": "feedback_0006",
+      "seed": 1895346784,
+      "passed": false,
+      "in_region": false,
+      "tilt_deg": 0.0,
+      "max_tray_z_m": 0.76,
+      "carried": false,
+      "safety_stops": 0,
+      "statuses": [
+        "success",
+        "success",
+        "success",
+        "success"
+      ]
+    },
+    {
+      "scene_id": "feedback_0007",
+      "seed": 168300579,
+      "passed": false,
+      "in_region": false,
+      "tilt_deg": 0.0,
+      "max_tray_z_m": 0.76,
+      "carried": false,
+      "safety_stops": 0,
+      "statuses": [
+        "success",
+        "success",
+        "timeout",
+        "success"
+      ]
+    },
+    {
+      "scene_id": "feedback_0008",
+      "seed": 1038225000,
+      "passed": false,
+      "in_region": false,
+      "tilt_deg": 0.0,
+      "max_tray_z_m": 0.76,
+      "carried": false,
+      "safety_stops": 0,
+      "statuses": [
+        "success",
+        "success",
+        "success",
+        "success"
+      ]
+    },
+    {
+      "scene_id": "feedback_0009",
+      "seed": 887480595,
+      "passed": false,
+      "in_region": false,
+      "tilt_deg": 0.0,
+      "max_tray_z_m": 0.76,
+      "carried": false,
+      "safety_stops": 1,
+      "statuses": [
+        "safety_stop",
+        "guard_triggered",
+        "success",
+        "success"
+      ]
+    },
+    {
+      "scene_id": "feedback_0010",
+      "seed": 800455091,
+      "passed": false,
+      "in_region": false,
+      "tilt_deg": 0.0,
+      "max_tray_z_m": 0.76,
+      "carried": false,
+      "safety_stops": 0,
+      "statuses": [
+        "success",
+        "guard_triggered",
+        "success",
+        "success"
+      ]
+    },
+    {
+      "scene_id": "feedback_0011",
+      "seed": 1783625011,
+      "passed": false,
+      "in_region": false,
+      "tilt_deg": 0.0,
+      "max_tray_z_m": 0.76,
+      "carried": false,
+      "safety_stops": 1,
+      "statuses": [
+        "safety_stop",
+        "guard_triggered",
+        "success",
+        "success"
+      ]
+    },
+    {
+      "scene_id": "feedback_0012",
+      "seed": 1414528607,
+      "passed": false,
+      "in_region": false,
+      "tilt_deg": 0.0,
+      "max_tray_z_m": 0.76,
+      "carried": false,
+      "safety_stops": 0,
+      "statuses": [
+        "success",
+        "success",
+        "success",
+        "success"
+      ]
+    },
+    {
+      "scene_id": "feedback_0013",
+      "seed": 1369474344,
+      "passed": false,
+      "in_region": false,
+      "tilt_deg": 0.0,
+      "max_tray_z_m": 0.76,
+      "carried": false,
+      "safety_stops": 1,
+      "statuses": [
+        "safety_stop",
+        "guard_triggered",
+        "success",
+        "success"
+      ]
+    },
+    {
+      "scene_id": "feedback_0014",
+      "seed": 1587962877,
+      "passed": false,
+      "in_region": false,
+      "tilt_deg": 0.0,
+      "max_tray_z_m": 0.76,
+      "carried": false,
+      "safety_stops": 0,
+      "statuses": [
+        "success",
+        "success",
+        "success",
+        "success"
+      ]
+    },
+    {
+      "scene_id": "feedback_0015",
+      "seed": 1432080454,
+      "passed": false,
+      "in_region": false,
+      "tilt_deg": 0.0,
+      "max_tray_z_m": 0.76,
+      "carried": false,
+      "safety_stops": 1,
+      "statuses": [
+        "safety_stop",
+        "guard_triggered",
+        "success",
+        "success"
+      ]
+    },
+    {
+      "scene_id": "feedback_0016",
+      "seed": 1056026586,
+      "passed": false,
+      "in_region": false,
+      "tilt_deg": 0.0,
+      "max_tray_z_m": 0.76,
+      "carried": false,
+      "safety_stops": 0,
+      "statuses": [
+        "success",
+        "success",
+        "success",
+        "success"
+      ]
+    },
+    {
+      "scene_id": "feedback_0017",
+      "seed": 1671684168,
+      "passed": false,
+      "in_region": false,
+      "tilt_deg": 0.0,
+      "max_tray_z_m": 0.76,
+      "carried": false,
+      "safety_stops": 1,
+      "statuses": [
+        "safety_stop",
+        "guard_triggered",
+        "success",
+        "success"
+      ]
+    },
+    {
+      "scene_id": "feedback_0018",
+      "seed": 20149895,
+      "passed": false,
+      "in_region": false,
+      "tilt_deg": 0.0,
+      "max_tray_z_m": 0.76,
+      "carried": false,
+      "safety_stops": 0,
+      "statuses": [
+        "success",
+        "success",
+        "success",
+        "success"
+      ]
+    },
+    {
+      "scene_id": "feedback_0019",
+      "seed": 406083872,
+      "passed": false,
+      "in_region": false,
+      "tilt_deg": 0.0,
+      "max_tray_z_m": 0.76,
+      "carried": false,
+      "safety_stops": 1,
+      "statuses": [
+        "safety_stop",
+        "guard_triggered",
+        "success",
+        "success"
+      ]
+    },
+    {
+      "scene_id": "feedback_0020",
+      "seed": 488044183,
+      "passed": false,
+      "in_region": false,
+      "tilt_deg": 0.0,
+      "max_tray_z_m": 0.76,
+      "carried": false,
+      "safety_stops": 0,
+      "statuses": [
+        "success",
+        "success",
+        "success",
+        "success"
+      ]
+    },
+    {
+      "scene_id": "feedback_0021",
+      "seed": 1387883147,
+      "passed": false,
+      "in_region": false,
+      "tilt_deg": 0.0,
+      "max_tray_z_m": 0.76,
+      "carried": false,
+      "safety_stops": 1,
+      "statuses": [
+        "safety_stop",
+        "guard_triggered",
+        "success",
+        "success"
+      ]
+    },
+    {
+      "scene_id": "feedback_0022",
+      "seed": 1309184152,
+      "passed": false,
+      "in_region": false,
+      "tilt_deg": 0.0,
+      "max_tray_z_m": 0.76,
+      "carried": false,
+      "safety_stops": 0,
+      "statuses": [
+        "success",
+        "success",
+        "success",
+        "success"
+      ]
+    },
+    {
+      "scene_id": "feedback_0023",
+      "seed": 1916312989,
+      "passed": false,
+      "in_region": false,
+      "tilt_deg": 0.0,
+      "max_tray_z_m": 0.76,
+      "carried": false,
+      "safety_stops": 1,
+      "statuses": [
+        "safety_stop",
+        "guard_triggered",
+        "success",
+        "success"
+      ]
+    },
+    {
+      "scene_id": "feedback_0024",
+      "seed": 27723723,
+      "passed": false,
+      "in_region": false,
+      "tilt_deg": 0.0,
+      "max_tray_z_m": 0.76,
+      "carried": false,
+      "safety_stops": 0,
+      "statuses": [
+        "success",
+        "success",
+        "success",
+        "success"
+      ]
+    },
+    {
+      "scene_id": "feedback_0025",
+      "seed": 1297420560,
+      "passed": false,
+      "in_region": false,
+      "tilt_deg": 0.0,
+      "max_tray_z_m": 0.76,
+      "carried": false,
+      "safety_stops": 1,
+      "statuses": [
+        "safety_stop",
+        "guard_triggered",
+        "success",
+        "success"
+      ]
+    },
+    {
+      "scene_id": "feedback_0026",
+      "seed": 582334755,
+      "passed": false,
+      "in_region": false,
+      "tilt_deg": 0.0,
+      "max_tray_z_m": 0.76,
+      "carried": false,
+      "safety_stops": 0,
+      "statuses": [
+        "success",
+        "success",
+        "success",
+        "success"
+      ]
+    },
+    {
+      "scene_id": "feedback_0027",
+      "seed": 678743491,
+      "passed": false,
+      "in_region": false,
+      "tilt_deg": 0.0,
+      "max_tray_z_m": 0.76,
+      "carried": false,
+      "safety_stops": 1,
+      "statuses": [
+        "safety_stop",
+        "guard_triggered",
+        "success",
+        "success"
+      ]
+    },
+    {
+      "scene_id": "feedback_0028",
+      "seed": 518356872,
+      "passed": false,
+      "in_region": false,
+      "tilt_deg": 0.0,
+      "max_tray_z_m": 0.76,
+      "carried": false,
+      "safety_stops": 0,
+      "statuses": [
+        "success",
+        "success",
+        "success",
+        "success"
+      ]
+    },
+    {
+      "scene_id": "feedback_0029",
+      "seed": 2047227690,
+      "passed": false,
+      "in_region": false,
+      "tilt_deg": 0.0,
+      "max_tray_z_m": 0.76,
+      "carried": false,
+      "safety_stops": 1,
+      "statuses": [
+        "safety_stop",
+        "guard_triggered",
+        "success",
+        "success"
+      ]
+    },
+    {
+      "scene_id": "feedback_0030",
+      "seed": 1783164628,
+      "passed": false,
+      "in_region": false,
+      "tilt_deg": 0.0,
+      "max_tray_z_m": 0.76,
+      "carried": false,
+      "safety_stops": 0,
+      "statuses": [
+        "success",
+        "success",
+        "success",
+        "success"
+      ]
+    },
+    {
+      "scene_id": "feedback_0031",
+      "seed": 1803073737,
+      "passed": false,
+      "in_region": false,
+      "tilt_deg": 0.0,
+      "max_tray_z_m": 0.76,
+      "carried": false,
+      "safety_stops": 1,
+      "statuses": [
+        "safety_stop",
+        "guard_triggered",
+        "success",
+        "success"
+      ]
+    },
+    {
+      "scene_id": "feedback_0032",
+      "seed": 998815218,
+      "passed": false,
+      "in_region": false,
+      "tilt_deg": 0.0,
+      "max_tray_z_m": 0.76,
+      "carried": false,
+      "safety_stops": 0,
+      "statuses": [
+        "success",
+        "success",
+        "success",
+        "success"
+      ]
+    },
+    {
+      "scene_id": "feedback_0033",
+      "seed": 1204469916,
+      "passed": false,
+      "in_region": false,
+      "tilt_deg": 0.0,
+      "max_tray_z_m": 0.76,
+      "carried": false,
+      "safety_stops": 1,
+      "statuses": [
+        "safety_stop",
+        "guard_triggered",
+        "success",
+        "success"
+      ]
+    },
+    {
+      "scene_id": "feedback_0034",
+      "seed": 1377946773,
+      "passed": false,
+      "in_region": false,
+      "tilt_deg": 0.0,
+      "max_tray_z_m": 0.76,
+      "carried": false,
+      "safety_stops": 0,
+      "statuses": [
+        "success",
+        "success",
+        "success",
+        "success"
+      ]
+    },
+    {
+      "scene_id": "feedback_0035",
+      "seed": 804372852,
+      "passed": false,
+      "in_region": false,
+      "tilt_deg": 0.0,
+      "max_tray_z_m": 0.76,
+      "carried": false,
+      "safety_stops": 0,
+      "statuses": [
+        "success",
+        "success",
+        "success",
+        "success"
+      ]
+    },
+    {
+      "scene_id": "feedback_0036",
+      "seed": 1925966301,
+      "passed": false,
+      "in_region": false,
+      "tilt_deg": 0.0,
+      "max_tray_z_m": 0.76,
+      "carried": false,
+      "safety_stops": 0,
+      "statuses": [
+        "success",
+        "success",
+        "success",
+        "success"
+      ]
+    },
+    {
+      "scene_id": "feedback_0037",
+      "seed": 177308736,
+      "passed": false,
+      "in_region": false,
+      "tilt_deg": 0.0,
+      "max_tray_z_m": 0.76,
+      "carried": false,
+      "safety_stops": 1,
+      "statuses": [
+        "safety_stop",
+        "guard_triggered",
+        "success",
+        "success"
+      ]
+    },
+    {
+      "scene_id": "feedback_0038",
+      "seed": 441130443,
+      "passed": false,
+      "in_region": false,
+      "tilt_deg": 0.0,
+      "max_tray_z_m": 0.76,
+      "carried": false,
+      "safety_stops": 0,
+      "statuses": [
+        "success",
+        "success",
+        "success",
+        "success"
+      ]
+    },
+    {
+      "scene_id": "feedback_0039",
+      "seed": 809169776,
+      "passed": false,
+      "in_region": false,
+      "tilt_deg": 0.0,
+      "max_tray_z_m": 0.76,
+      "carried": false,
+      "safety_stops": 1,
+      "statuses": [
+        "safety_stop",
+        "guard_triggered",
+        "success",
+        "success"
+      ]
+    },
+    {
+      "scene_id": "feedback_0040",
+      "seed": 42458173,
+      "passed": false,
+      "in_region": false,
+      "tilt_deg": 0.0,
+      "max_tray_z_m": 0.76,
+      "carried": false,
+      "safety_stops": 0,
+      "statuses": [
+        "success",
+        "success",
+        "success",
+        "success"
+      ]
+    },
+    {
+      "scene_id": "feedback_0041",
+      "seed": 359995810,
+      "passed": false,
+      "in_region": false,
+      "tilt_deg": 0.0,
+      "max_tray_z_m": 0.76,
+      "carried": false,
+      "safety_stops": 1,
+      "statuses": [
+        "safety_stop",
+        "guard_triggered",
+        "success",
+        "success"
+      ]
+    },
+    {
+      "scene_id": "feedback_0042",
+      "seed": 104630415,
+      "passed": false,
+      "in_region": false,
+      "tilt_deg": 0.0,
+      "max_tray_z_m": 0.76,
+      "carried": false,
+      "safety_stops": 0,
+      "statuses": [
+        "success",
+        "success",
+        "success",
+        "success"
+      ]
+    },
+    {
+      "scene_id": "feedback_0043",
+      "seed": 1069323490,
+      "passed": false,
+      "in_region": false,
+      "tilt_deg": 0.0,
+      "max_tray_z_m": 0.76,
+      "carried": false,
+      "safety_stops": 1,
+      "statuses": [
+        "safety_stop",
+        "guard_triggered",
+        "success",
+        "success"
+      ]
+    },
+    {
+      "scene_id": "feedback_0044",
+      "seed": 546428378,
+      "passed": false,
+      "in_region": false,
+      "tilt_deg": 0.0,
+      "max_tray_z_m": 0.76,
+      "carried": false,
+      "safety_stops": 0,
+      "statuses": [
+        "success",
+        "success",
+        "success",
+        "success"
+      ]
+    },
+    {
+      "scene_id": "feedback_0045",
+      "seed": 393692489,
+      "passed": false,
+      "in_region": false,
+      "tilt_deg": 0.0,
+      "max_tray_z_m": 0.76,
+      "carried": false,
+      "safety_stops": 1,
+      "statuses": [
+        "safety_stop",
+        "guard_triggered",
+        "success",
+        "success"
+      ]
+    },
+    {
+      "scene_id": "feedback_0046",
+      "seed": 193539680,
+      "passed": false,
+      "in_region": false,
+      "tilt_deg": 0.0,
+      "max_tray_z_m": 0.76,
+      "carried": false,
+      "safety_stops": 0,
+      "statuses": [
+        "success",
+        "success",
+        "success",
+        "success"
+      ]
+    },
+    {
+      "scene_id": "feedback_0047",
+      "seed": 1318212754,
+      "passed": false,
+      "in_region": false,
+      "tilt_deg": 0.0,
+      "max_tray_z_m": 0.76,
+      "carried": false,
+      "safety_stops": 1,
+      "statuses": [
+        "safety_stop",
+        "guard_triggered",
+        "success",
+        "success"
+      ]
+    },
+    {
+      "scene_id": "feedback_0048",
+      "seed": 1250406759,
+      "passed": false,
+      "in_region": false,
+      "tilt_deg": 0.0,
+      "max_tray_z_m": 0.76,
+      "carried": false,
+      "safety_stops": 0,
+      "statuses": [
+        "success",
+        "success",
+        "success",
+        "success"
+      ]
+    },
+    {
+      "scene_id": "feedback_0049",
+      "seed": 416125868,
+      "passed": false,
+      "in_region": false,
+      "tilt_deg": 0.0,
+      "max_tray_z_m": 0.76,
+      "carried": false,
+      "safety_stops": 1,
+      "statuses": [
+        "safety_stop",
+        "guard_triggered",
+        "success",
+        "success"
+      ]
+    }
+  ]
+}

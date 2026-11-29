@@ -1,0 +1,111 @@
+skill:
+  schema_version: "2.0"
+  name: valid_bimanual_carry
+  version: "0.1.0"
+  description: "Two-arm co-holding carry and place skill with consistent Release post-effects."
+  scope:
+    object_kinds: [tray]
+    mass_kg: [0.2, 0.8]
+    friction: [0.4, 1.5]
+  arms:
+    mode: both
+    roles:
+      left: holder
+      right: holder
+  load_share: {left: 0.5, right: 0.5}
+  parameters:
+    - {name: o, type: movable}
+    - {name: p_start, type: pose}
+    - {name: p_goal, type: pose}
+    - {name: g_left, type: grasp}
+    - {name: g_right, type: grasp}
+    - {name: rel, type: relative_pose}
+    - {name: traj_left, type: cartesian_path}
+    - {name: traj_right, type: cartesian_path}
+  preconditions:
+    - {pred: AtPose, args: [o, p_start]}
+    - {pred: HandEmpty, args: [left]}
+    - {pred: HandEmpty, args: [right]}
+    - {pred: BimanualCapable, args: [o]}
+    - {pred: BimanualGraspable, args: [o, g_left, g_right]}
+    - {pred: CoholdFeasible, args: [o, g_left, g_right, rel]}
+    - {pred: DualArmMotion, args: [traj_left, traj_right]}
+  effects:
+    add:
+      - {pred: AtPose, args: [o, p_goal]}
+    del:
+      - {pred: AtPose, args: [o, p_start]}
+  streams:
+    - name: plan-bimanual-carry
+      domain:
+        - {pred: Movable, args: [o]}
+        - {pred: BimanualCapable, args: [o]}
+        - {pred: Pose, args: [o, p_start]}
+        - {pred: Pose, args: [o, p_goal]}
+      inputs: [o, p_start, p_goal]
+      outputs: [g_left, g_right, rel, traj_left, traj_right]
+      certified:
+        - {pred: BimanualGraspable, args: [o, g_left, g_right]}
+        - {pred: CoholdFeasible, args: [o, g_left, g_right, rel]}
+        - {pred: DualArmMotion, args: [traj_left, traj_right]}
+      sampler: bimanual_contact_carry
+      params:
+        approach: near_side
+        contact_height_ratio: 0.5
+        max_segment_m: 0.10
+        sync_tolerance_ms: 20
+        load_share: {left: 0.5, right: 0.5}
+  execution:
+    - primitive: MoveToPose
+      arms: [left]
+      frame: world
+      target: {op: pre_grasp, args: [g_left]}
+      clearance_m: 0.06
+      stiffness: {translation: [800, 800, 400], rotation: [50, 50, 50]}
+      timeout_s: 8.0
+    - primitive: MoveToPose
+      arms: [right]
+      frame: world
+      target: {op: pre_grasp, args: [g_right]}
+      clearance_m: 0.06
+      stiffness: {translation: [800, 800, 400], rotation: [50, 50, 50]}
+      timeout_s: 8.0
+    - primitive: Cohold
+      arms: [left, right]
+      frame: world
+      targets: {left: g_left, right: g_right}
+      relative_pose: rel
+      internal_force_n: 35.0
+      stiffness: {translation: [800, 800, 400], rotation: [50, 50, 50]}
+      timeout_s: 10.0
+    - primitive: BimanualMove
+      arms: [left, right]
+      frame: world
+      targets: {left: traj_left, right: traj_right}
+      maintain:
+        constraint: relative_pose
+        value: rel
+        tol: {position_m: 0.010, orientation_deg: 5.0}
+      stiffness: {translation: [150, 900, 900], rotation: [60, 60, 60]}
+      max_speed_m_s: 0.20
+      timeout_s: 20.0
+    - primitive: Release
+      arms: [left, right]
+      frame: world
+      timeout_s: 5.0
+    - primitive: Observe
+      arms: [left, right]
+      frame: world
+      timeout_s: 2.0
+  validation:
+    static: [schema, types, predicates, arms_bound, sync_declared, load_share_sums_to_one, limits_within_global]
+    geometric: [ik_both, closed_chain_ik, arm_arm_collision, path_collision, swept_object_collision, allowed_contacts]
+    physical:
+      allowed_contacts: [[left_finger, o], [right_finger, o], [o, table]]
+      max_force_n: 45.0
+      sync_tolerance_ms: 20
+      internal_force_n: {min: 25.0, max: 45.0}
+    effect:
+      checks:
+        - {pred: AtPose, args: [o, p_goal], position_tol_m: 0.005, orientation_tol_deg: 5.0}
+      coverage: [AtPose]
