@@ -1,0 +1,86 @@
+skill:
+  schema_version: "2.0"
+  name: oracle_push
+  version: "0.1.0"
+  description: "Human-authored Oracle DSL v2 single-arm planar push skill for non-graspable disk regression (M2 reference; isolated)."
+  scope:
+    object_kinds: [cylinder, box]
+    arms: [left]
+    mass_kg: [0.05, 0.8]
+    friction: [0.2, 1.0]
+  arms:
+    mode: left
+    roles:
+      left: pusher
+  parameters:
+    - {name: arm, type: arm}
+    - {name: o, type: movable}
+    - {name: r, type: region}
+    - {name: p_start, type: pose}
+    - {name: p_goal, type: pose}
+  preconditions:
+    - {pred: Arm, args: [arm]}
+    - {pred: Movable, args: [o]}
+    - {pred: Region, args: [r]}
+    - {pred: HandEmpty, args: [arm]}
+    - {pred: AtPose, args: [o, p_start]}
+    - {pred: Contained, args: [o, p_goal, r]}
+  effects:
+    add:
+      - {pred: AtPose, args: [o, p_goal]}
+    del:
+      - {pred: AtPose, args: [o, p_start]}
+  streams:
+    - name: sample-push-goal
+      domain:
+        - {pred: Movable, args: [o]}
+        - {pred: Region, args: [r]}
+      inputs: [o, r]
+      outputs: [p_goal]
+      certified:
+        - {pred: Contained, args: [o, p_goal, r]}
+      sampler: region_pose
+      params:
+        margin_m: 0.02
+  execution:
+    - primitive: MoveToPose
+      arms: [left]
+      frame: world
+      target: {op: offset_world, args: [p_start, 0.0, 0.091, 0.16]}
+      stiffness: {translation: [800, 800, 600], rotation: [50, 50, 50]}
+      timeout_s: 8.0
+    - primitive: MoveRelative
+      arms: [left]
+      frame: world
+      offset: [0.0, 0.0, -0.06]
+      max_speed_m_s: 0.04
+      stiffness: {translation: [700, 700, 400], rotation: [50, 50, 50]}
+      timeout_s: 5.0
+    - primitive: MoveRelative
+      arms: [left]
+      frame: world
+      offset: [0.0, -0.276, 0.0]
+      max_speed_m_s: 0.03
+      stiffness: {translation: [700, 700, 350], rotation: [50, 50, 50]}
+      timeout_s: 15.0
+    - primitive: MoveRelative
+      arms: [left]
+      frame: world
+      offset: [0.0, 0.0, 0.08]
+      max_speed_m_s: 0.08
+      timeout_s: 4.0
+    - primitive: Observe
+      arms: [left]
+      frame: world
+      timeout_s: 2.0
+  validation:
+    static: [schema, types, predicates, arms_bound]
+    geometric: [ik_single, path_collision]
+    physical:
+      allowed_contacts: [[left_finger, o], [o, table]]
+      max_force_n: 5.0
+      sync_tolerance_ms: 20
+    effect:
+      checks:
+        - {pred: AtPose, args: [o, p_goal], position_tol_m: 0.005, orientation_tol_deg: 5.0}
+      coverage: [AtPose]

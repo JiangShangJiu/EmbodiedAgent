@@ -1,0 +1,155 @@
+[
+  {
+    "type": "function",
+    "function": {
+      "name": "get_world_state",
+      "description": "Read object poses, arm state and arm-indexed predicates.",
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "get_available_skills",
+      "description": "List built-in and registered skills with versions and scope.",
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "plan_task",
+      "description": "Run PDDLStream + Fast Downward and return a plan or structured failure evidence.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "goal_object": {
+            "type": "string",
+            "description": "Object to move (default: tray)."
+          },
+          "max_time": {
+            "type": "number",
+            "description": "Planner time budget seconds."
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "execute_plan",
+      "description": "Execute the last plan with the skill executor and return per-step metrics.",
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "diagnose_failure",
+      "description": "Apply the deterministic failure-classification rules to evidence.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "failure": {
+            "type": "object",
+            "description": "Failure evidence object from plan/execute."
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "generate_skill",
+      "description": "Parse and L0-compile a DSL v2 YAML candidate; adds it to the registry as candidate.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "yaml_text": {
+            "type": "string",
+            "description": "Complete DSL v2 YAML document."
+          }
+        },
+        "required": [
+          "yaml_text"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "validate_skill",
+      "description": "Run requested validation levels for a candidate; full L0–L3 marks it validated.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          },
+          "levels": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Subset of L0,L1,L2,L2.5,L3-feedback,L3-confirmation."
+          },
+          "confirmation": {
+            "type": "boolean"
+          },
+          "n_feedback": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "name",
+          "version"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "register_skill",
+      "description": "Register a fully validated skill and bump the domain version.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "version"
+        ],
+        "additionalProperties": false
+      }
+    }
+  }
+]

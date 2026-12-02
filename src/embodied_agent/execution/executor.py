@@ -116,6 +116,7 @@ class SkillExecutor:
         max_tilt = 0.0
         max_f_int = 0.0
         max_force = 0.0
+        max_slip = 0.0
 
         for idx, step in enumerate(plan):
             # Invalidate remaining plan at macro-action boundary if domain updated.
@@ -150,6 +151,7 @@ class SkillExecutor:
             max_tilt = max(max_tilt, res.max_tilt_deg)
             max_f_int = max(max_f_int, res.internal_force_n)
             max_force = max(max_force, res.max_force_n)
+            max_slip = max(max_slip, res.slip_m)
             per_step.append(
                 {
                     "index": idx,
@@ -161,6 +163,7 @@ class SkillExecutor:
                     "rel_ori_error_deg": res.rel_ori_error_deg,
                     "internal_force_n": res.internal_force_n,
                     "max_tilt_deg": res.max_tilt_deg,
+                    "slip_m": res.slip_m,
                 }
             )
             if res.status in ("safety_stop", "guard_triggered", "timeout"):
@@ -179,13 +182,14 @@ class SkillExecutor:
                             "rel_pose_error_m": max_rel_m,
                             "rel_ori_error_deg": max_rel_deg,
                             "internal_force_n": max_f_int,
+                            "slip_m": max_slip,
                             "sync_error_ms": res.sync_error_ms,
                             "load_share": res.load_share,
                         },
                         measured={
                             "max_force_n": max_force,
                             "max_tilt_deg": max_tilt,
-                            "slip_m": res.slip_m,
+                            "slip_m": max_slip,
                         },
                         evidence_strength="measured",
                         domain_note=res.message,
@@ -195,6 +199,7 @@ class SkillExecutor:
                         "rel_ori_error_deg": max_rel_deg,
                         "internal_force_n": max_f_int,
                         "max_tilt_deg": max_tilt,
+                        "slip_m": max_slip,
                     },
                 )
 
@@ -207,6 +212,7 @@ class SkillExecutor:
                 "rel_ori_error_deg": max_rel_deg,
                 "internal_force_n": max_f_int,
                 "max_tilt_deg": max_tilt,
+                "slip_m": max_slip,
             },
         )
 
@@ -365,7 +371,7 @@ class SkillExecutor:
                 hl = _resolve_pose_or_grasp(eval_expr_ast(tgts.get("left"), bindings, self.wm), bindings, self.wm)
                 hr = _resolve_pose_or_grasp(eval_expr_ast(tgts.get("right"), bindings, self.wm), bindings, self.wm)
                 rel_p = _resolve_pose_or_grasp(eval_expr_ast(call.get("relative_pose"), bindings, self.wm), bindings, self.wm)
-                f_int = float(call.get("internal_force_n", 35.0))
+                f_int = float(call.get("internal_force_n") if call.get("internal_force_n") is not None else 35.0)
                 last_res = self.runner.cohold(obj_name or "tray", hl, hr, rel_pose=rel_p, internal_force_n=f_int, frame=frame, timeout_s=timeout_s)
             elif prim == "BimanualMove":
                 tgts = call.get("targets", {})
@@ -386,24 +392,28 @@ class SkillExecutor:
                 )
             elif prim == "MaintainRelativePose":
                 rel_p = _resolve_pose_or_grasp(eval_expr_ast(call.get("target"), bindings, self.wm), bindings, self.wm)
-                last_res = self.runner.maintain_relative_pose(rel_p, duration_s=float(call.get("duration_s", 0.3)), frame=frame, timeout_s=timeout_s)
+                dur_s = float(call.get("duration_s") if call.get("duration_s") is not None else 0.3)
+                last_res = self.runner.maintain_relative_pose(rel_p, duration_s=dur_s, frame=frame, timeout_s=timeout_s)
             elif prim == "EstablishContact":
                 direction = eval_expr_ast(call.get("direction"), bindings, self.wm)
-                last_res = self.runner.establish_contact(arms[0], np.asarray(direction, dtype=float), force_threshold_n=float(call.get("force_threshold", 0.4)), frame=frame, timeout_s=timeout_s)
+                f_thr = float(call.get("force_threshold") if call.get("force_threshold") is not None else 0.4)
+                last_res = self.runner.establish_contact(arms[0], np.asarray(direction, dtype=float), force_threshold_n=f_thr, frame=frame, timeout_s=timeout_s)
             elif prim == "CompliantMove":
                 tgt = _resolve_pose_or_grasp(eval_expr_ast(call.get("target"), bindings, self.wm), bindings, self.wm)
-                last_res = self.runner.compliant_move(arms[0], tgt.position, tgt.quaternion, max_force_n=float(call.get("max_force_n", 20.0)), frame=frame, timeout_s=timeout_s)
+                max_fn = float(call.get("max_force_n") if call.get("max_force_n") is not None else 20.0)
+                last_res = self.runner.compliant_move(arms[0], tgt.position, tgt.quaternion, max_force_n=max_fn, frame=frame, timeout_s=timeout_s)
             elif prim == "ApplyWrench":
-                last_res = self.runner.apply_wrench(arms, str(call.get("mode", "internal")), np.asarray(call.get("wrench", [0]*6), dtype=float), frame=frame, timeout_s=timeout_s)
+                last_res = self.runner.apply_wrench(arms, str(call.get("mode") or "internal"), np.asarray(call.get("wrench") or [0]*6, dtype=float), frame=frame, timeout_s=timeout_s)
             elif prim == "MaintainConstraint":
-                last_res = self.runner.maintain_constraint(str(call.get("constraint", "relative_pose")), frame=frame, timeout_s=timeout_s)
+                last_res = self.runner.maintain_constraint(str(call.get("constraint") or "relative_pose"), frame=frame, timeout_s=timeout_s)
             elif prim == "Handover":
                 giver = str(arms[0]) if len(arms) >= 1 else "left"
                 receiver = str(arms[1]) if len(arms) >= 2 else "right"
                 tgt = _resolve_pose_or_grasp(eval_expr_ast(call.get("target"), bindings, self.wm), bindings, self.wm)
                 last_res = self.runner.handover(obj_name or "peg", giver, receiver, tgt, frame=frame, timeout_s=timeout_s)
             elif prim == "Wait":
-                last_res = self.runner.wait(arms, duration_s=float(call.get("duration_s", 0.3)), frame=frame, timeout_s=timeout_s)
+                dur_w = float(call.get("duration_s") if call.get("duration_s") is not None else 0.3)
+                last_res = self.runner.wait(arms, duration_s=dur_w, frame=frame, timeout_s=timeout_s)
             elif prim == "Observe":
                 last_res = self.runner.observe(arms, frame=frame, timeout_s=timeout_s)
             else:

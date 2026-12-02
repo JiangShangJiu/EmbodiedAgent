@@ -2,11 +2,16 @@
 """Render the T1/T2 showcase videos from real executions.
 
 Modes:
-    t1-success  scripted dual-arm tray co-carry (T1)
-    t1-failure  single-arm baseline (right arm disabled), expected failure
-    t2          hold + peg-in-slot insertion (T2)
-    showcase    concatenate the above with a title card
-    all         render all three, then the showcase
+    t1-success    scripted dual-arm tray co-carry (T1)
+    t1-failure    single-arm baseline (right arm disabled), expected failure
+    t1-m6         real M6 LLM-synthesized Release-complete skill (run_02/0.1.2)
+    t1-no-coord   smoothed Cartesian no-coordination ablation (fails by slip)
+    m2-push       M2 single-arm push Oracle on non-graspable disk
+    t2            hold + peg-in-slot insertion (T2)
+    showcase      concatenate original 3 clips + title card
+    showcase-m7   concatenate full M2+M6+M7 showcase (6 clips + title card)
+    all           render original clips + showcase
+    all-extended  render all 6 clips + showcase_dual_arm.mp4 + showcase_m1_m7.mp4
 
 Usage:
     MUJOCO_GL=glfw PYTHONPATH=src python3 scripts/render_demo.py --mode all
@@ -26,7 +31,8 @@ import time
 from pathlib import Path
 from typing import Any, Callable
 
-os.environ.setdefault("MUJOCO_GL", "glfw")
+if "MUJOCO_GL" not in os.environ:
+    os.environ["MUJOCO_GL"] = "glfw" if os.environ.get("DISPLAY") else "egl"
 
 import mujoco  # noqa: E402
 import numpy as np  # noqa: E402
@@ -46,6 +52,11 @@ from embodied_agent.planning.motion.dual_arm_motion import (  # noqa: E402
     plan_dual_arm_motion,
 )
 from embodied_agent.safety.monitor import SafetyMonitor  # noqa: E402
+from embodied_agent.skills.compiler import StaticCompiler  # noqa: E402
+from embodied_agent.skills.registry import SkillRegistry  # noqa: E402
+from embodied_agent.skills.samplers import SAMPLER_CATALOG  # noqa: E402
+from embodied_agent.validation.l2_rollout import ScenePerturbation, validate_l2_rollout  # noqa: E402
+from embodied_agent.validation.push_regression import run_single_arm_push_oracle  # noqa: E402
 from embodied_agent.world_model.predicates import WorldModel, relative_pose  # noqa: E402
 from embodied_agent.validation.t2_handover import run_t2_hold_and_insert  # noqa: E402
 
@@ -119,6 +130,8 @@ class Recorder:
         self.verdict_detail: list[str] = []
         self.metrics_fn: Callable[[DualPandaEnv], list[tuple[str, str]]] | None = None
         self.max_force_n = 0.0
+        self.last_info: dict[str, Any] = {}
+        self.max_slip_m = 0.0
 
     # ------------------------------------------------------------- rendering
     def attach(self, env: DualPandaEnv) -> None:
@@ -139,6 +152,9 @@ class Recorder:
     def callback(self, env: DualPandaEnv, info: dict[str, Any]) -> None:
         if self.env is None:
             self.attach(env)
+        self.last_info.update(info)
+        if "slip_m" in info:
+            self.max_slip_m = max(self.max_slip_m, float(info["slip_m"]))
         prim = str(info.get("primitive", ""))
         if not self.manual_phase:
             self.phase = PHASE_LABEL.get(prim, prim)
@@ -537,8 +553,140 @@ def render_t2(out: Path, *, width: int, height: int, fps: int, frame_limit: int 
     return rec.finish()
 
 
+# --------------------------------------------------------- M6 / No-coord / M2
+DEFAULT_M6_RELEASE_REG = ROOT / "artifacts" / "m6_release_registered" / "registry"
+
+
+def _render_t1_skill_rollout(
+    out: Path,
+    *,
+    coordinated: bool,
+    width: int,
+    height: int,
+    fps: int,
+    frame_limit: int | None,
+) -> Path:
+    cfg = DualPandaConfig.from_yaml(ROOT / "configs" / "platform_dual_panda.yaml")
+    limits = GlobalLimits.from_yaml(ROOT / "configs" / "global_limits.yaml")
+    scene = SceneConfig.from_yaml(ROOT / "configs" / "scene_t1_tray.yaml")
+    env = DualPandaEnv(cfg)
+    wm = WorldModel(env, limits, region=scene.target_region)
+    compiler = StaticCompiler(limits, SAMPLER_CATALOG)
+    reg = SkillRegistry(DEFAULT_M6_RELEASE_REG)
+    spec = reg.load("bimanual_tray_carry", "0.1.2")
+    compiled = compiler.compile(spec)
+
+    title = (
+        "T1 · M6 LLM Skill (bimanual_tray_carry v0.1.2)"
+        if coordinated
+        else "T1 · No-Coordination Ablation (smoothed Cartesian)"
+    )
+    rec = Recorder(out, title=title, width=width, height=height, fps=fps, frame_limit=frame_limit)
+    rec.attach(env)
+
+    def metrics(e: DualPandaEnv) -> list[tuple[str, str]]:
+        tray = e.object_pose("tray")
+        tilt = _tilt_deg(e, "tray")
+        info = rec.last_info
+        f_int = float(info.get("f_int", 0.0))
+        if f_int <= 0.0:
+            try:
+                f_int = float(estimate_bimanual_internal_force(e, "tray").internal_force_n)
+            except Exception:
+                f_int = 0.0
+        slip_mm = float(info.get("slip_m", 0.0)) * 1000.0
+        rel_mm = float(info.get("rel_err_m", 0.0)) * 1000.0
+        rel_deg = float(info.get("rel_err_deg", 0.0))
+        return [
+            ("Policy", "M6 DeepSeek DSL + TAMP" if coordinated else "No F_int / No Rel-Pose"),
+            ("Tray tilt", f"{tilt:5.2f} deg   z: {tray.position[2]:.3f} m"),
+            ("In target", "yes" if wm.in_region("tray", region=scene.target_region) else "no"),
+            ("Internal force", f"{f_int:5.1f} N"),
+            ("Grasp slip", f"{slip_mm:5.2f} mm (max {rec.max_slip_m * 1000:.2f} mm)"),
+            ("Rel pose err", f"{rel_mm:5.1f} mm / {rel_deg:.1f} deg"),
+            ("Max contact", f"{rec.max_force_n:5.1f} N"),
+        ]
+
+    rec.metrics_fn = metrics
+    res = validate_l2_rollout(
+        compiled,
+        cfg,
+        limits,
+        scene,
+        env=env,
+        target_object="tray",
+        perturbation=ScenePerturbation(scene_id="showcase_t1", seed=42),
+        use_tamp=coordinated,
+        check_end_in_region=True,
+        use_internal_force_control=coordinated,
+        use_rel_constraint=coordinated,
+        step_callback=rec.callback,
+    )
+    if res.passed:
+        detail = [
+            f"Final in target: yes   Both arms released: yes   Max tilt: {res.max_tilt_deg:.2f} deg",
+            f"Rel pose err: {res.rel_pose_error_m * 1000:.2f} mm / {res.rel_ori_error_deg:.2f} deg   F_int: {res.internal_force_n:.1f} N",
+            f"Max grasp slip: {res.slip_m * 1000:.2f} mm (<= 5.0 mm)   TAMP: {'yes' if res.used_tamp else 'no'}",
+        ]
+    else:
+        reason_clean = res.reason
+        if "slip_limit" in reason_clean:
+            reason_clean = f"safety_stop: slip_limit (slip {res.slip_m * 1000:.2f} mm > 5.0 mm)"
+        elif "safety_stop" in reason_clean:
+            reason_clean = reason_clean[:70]
+        detail = [
+            reason_clean,
+            f"F_int mean: {res.internal_force_n:.1f} N   Max grasp slip: {res.slip_m * 1000:.2f} mm   Safety stop: {'yes' if res.safety_stopped else 'no'}",
+            "Physical failure: loss of inward internal squeeze causes finger-handle slip.",
+        ]
+    rec.set_verdict(res.passed, detail)
+    rec.hold(1.6)
+    return rec.finish()
+
+
+def render_m2_push(out: Path, *, width: int, height: int, fps: int, frame_limit: int | None) -> Path:
+    cfg = DualPandaConfig.from_yaml(ROOT / "configs" / "platform_dual_panda.yaml")
+    limits = GlobalLimits.from_yaml(ROOT / "configs" / "global_limits.yaml")
+    scene = SceneConfig.from_yaml(ROOT / "configs" / "scene_t1_tray.yaml")
+    rec = Recorder(
+        out, title="M2 · Single-Arm Push Oracle (disk)",
+        width=width, height=height, fps=fps, frame_limit=frame_limit,
+    )
+    wm_ref: dict[str, Any] = {}
+
+    def metrics(e: DualPandaEnv) -> list[tuple[str, str]]:
+        disk = e.object_pose("disk")
+        if "wm" not in wm_ref:
+            wm_ref["wm"] = WorldModel(e, limits, region=scene.target_region)
+        in_reg = wm_ref["wm"].in_region("disk", region=scene.target_region)
+        return [
+            ("Object", "disk (Graspable = False)"),
+            ("Disk x,y", f"[{disk.position[0]:+.3f}, {disk.position[1]:+.3f}] m"),
+            ("In target", "yes" if in_reg else "no"),
+            ("Max contact", f"{rec.max_force_n:5.2f} N (limit 5.0 N)"),
+        ]
+
+    rec.metrics_fn = metrics
+    res = run_single_arm_push_oracle(cfg, limits, scene, step_callback=rec.callback)
+    detail = [
+        f"Graspable(disk): {res.graspable}   End in target: {'yes' if res.end_in_region else 'no'}",
+        f"Displacement: {res.displacement_m * 100:.1f} cm   Max contact: {res.max_force_n:.2f} N   Safety stop: {'yes' if res.safety_stopped else 'no'}",
+    ]
+    rec.set_verdict(res.passed, detail)
+    rec.hold(1.6)
+    return rec.finish()
+
+
 # -------------------------------------------------------------- title/showcase
-def make_title_card(out: Path, *, width: int, height: int, fps: int, seconds: float = 2.5) -> Path:
+def make_title_card(
+    out: Path,
+    *,
+    width: int,
+    height: int,
+    fps: int,
+    seconds: float = 2.5,
+    m7_showcase: bool = False,
+) -> Path:
     img = Image.new("RGB", (width, height), (14, 16, 20))
     draw = ImageDraw.Draw(img)
 
@@ -549,14 +697,29 @@ def make_title_card(out: Path, *, width: int, height: int, fps: int, seconds: fl
             return ImageFont.load_default()
 
     title = "EmbodiedAgent"
-    sub = "Dual-Arm Skill Synthesis, TAMP & Validation"
-    lines = [
-        "MuJoCo 3.4  ·  2 × Franka Panda  ·  scripted Oracle executions",
-        "",
-        "T1  bimanual tray co-carry  —  success",
-        "T1  single-arm baseline  —  failure",
-        "T2  one-arm hold + one-arm peg-in-slot insertion",
-    ]
+    sub = (
+        "M1–M7: Bimanual Skill Synthesis, TAMP, Safety & Validation"
+        if m7_showcase
+        else "Dual-Arm Skill Synthesis, TAMP & Validation"
+    )
+    lines = (
+        [
+            "MuJoCo 3.4 · 2 × Franka Panda · DeepSeek LLM + PDDLStream + L0–L3 SPRT",
+            "",
+            "M2  Single-Arm Push Oracle on non-graspable disk  —  PASS",
+            "T1  M6 LLM-synthesized Release skill (Holdout 92/100)  —  SUCCESS",
+            "T1  No-Coordination (0/100) & Single-Arm (0/100)  —  SLIP / TILT FAIL",
+            "T2  One-arm hold + peg insertion (85% ON vs 0% OFF)  —  SUCCESS",
+        ]
+        if m7_showcase
+        else [
+            "MuJoCo 3.4  ·  2 × Franka Panda  ·  scripted Oracle executions",
+            "",
+            "T1  bimanual tray co-carry  —  success",
+            "T1  single-arm baseline  —  failure",
+            "T2  one-arm hold + one-arm peg-in-slot insertion",
+        ]
+    )
     f_t = font(56, bold=True)
     f_s = font(24)
     f_l = font(18)
@@ -610,7 +773,19 @@ def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument(
         "--mode",
-        choices=("all", "t1-success", "t1-failure", "t2", "showcase"),
+        choices=(
+            "all",
+            "all-extended",
+            "t1-success",
+            "t1-failure",
+            "t1-m6",
+            "t1-no-coord",
+            "m2-push",
+            "t2",
+            "showcase",
+            "showcase-m7",
+            "new-showcase",
+        ),
         default="all",
     )
     parser.add_argument("--out-dir", default=str(ROOT / "artifacts"))
@@ -631,29 +806,59 @@ def main() -> int:
     paths = {
         "t1-success": out_dir / "t1_bimanual_carry_success.mp4",
         "t1-failure": out_dir / "t1_single_arm_failure.mp4",
+        "t1-m6": out_dir / "t1_m6_generated_release.mp4",
+        "t1-no-coord": out_dir / "t1_no_coordination_failure.mp4",
+        "m2-push": out_dir / "m2_single_arm_push.mp4",
         "t2": out_dir / "t2_hold_and_insert.mp4",
     }
     t0 = time.time()
-    if args.mode in ("all", "t1-success"):
+    if args.mode in ("all", "all-extended", "t1-success"):
         render_t1_success(paths["t1-success"], **kwargs)
-    if args.mode in ("all", "t1-failure"):
+    if args.mode in ("all", "all-extended", "t1-failure") or (
+        args.mode == "new-showcase" and not paths["t1-failure"].exists()
+    ):
         render_t1_failure(paths["t1-failure"], **kwargs)
-    if args.mode in ("all", "t2"):
+    if args.mode in ("all-extended", "new-showcase", "t1-m6"):
+        _render_t1_skill_rollout(paths["t1-m6"], coordinated=True, **kwargs)
+    if args.mode in ("all-extended", "new-showcase", "t1-no-coord"):
+        _render_t1_skill_rollout(paths["t1-no-coord"], coordinated=False, **kwargs)
+    if args.mode in ("all-extended", "new-showcase", "m2-push"):
+        render_m2_push(paths["m2-push"], **kwargs)
+    if args.mode in ("all", "all-extended", "t2") or (
+        args.mode == "new-showcase" and not paths["t2"].exists()
+    ):
         render_t2(paths["t2"], **kwargs)
 
-    if args.mode in ("all", "showcase") and not args.no_showcase:
-        missing = [p for p in paths.values() if not p.exists()]
+    if args.mode in ("all", "all-extended", "showcase") and not args.no_showcase:
+        orig = [paths["t1-success"], paths["t1-failure"], paths["t2"]]
+        missing = [p for p in orig if not p.exists()]
         if missing:
             raise SystemExit(f"cannot build showcase; missing {missing}")
-        title = make_title_card(
-            out_dir / "showcase_title.mp4",
-            width=args.width, height=args.height, fps=args.fps,
-        )
-        concat_videos(
-            out_dir / "showcase_dual_arm.mp4",
-            [title, paths["t1-success"], paths["t1-failure"], paths["t2"]],
-            fps=args.fps,
-        )
+        with tempfile.TemporaryDirectory(prefix="ea_showcase_") as tmp_dir:
+            title = make_title_card(
+                Path(tmp_dir) / "showcase_title.mp4",
+                width=args.width, height=args.height, fps=args.fps,
+            )
+            concat_videos(
+                out_dir / "showcase_dual_arm.mp4",
+                [title, *orig],
+                fps=args.fps,
+            )
+    if args.mode in ("all-extended", "new-showcase", "showcase-m7") and not args.no_showcase:
+        ext = [paths["m2-push"], paths["t1-m6"], paths["t1-no-coord"], paths["t1-failure"], paths["t2"]]
+        missing = [p for p in ext if not p.exists()]
+        if missing:
+            raise SystemExit(f"cannot build showcase-m7; missing {missing}")
+        with tempfile.TemporaryDirectory(prefix="ea_showcase_m7_") as tmp_dir:
+            title_m7 = make_title_card(
+                Path(tmp_dir) / "showcase_m7_title.mp4",
+                width=args.width, height=args.height, fps=args.fps, seconds=3.0, m7_showcase=True,
+            )
+            concat_videos(
+                out_dir / "showcase_m1_m7.mp4",
+                [title_m7, *ext],
+                fps=args.fps,
+            )
     print(f"done in {time.time() - t0:.1f}s")
     return 0
 

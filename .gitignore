@@ -15,4 +15,8 @@ artifacts/m6_pilot3/
 artifacts/m6_runs/
 artifacts/m6_batch/run_*/
 artifacts/m6_batch_smoke/
+artifacts/m6_release/
+artifacts/*_title.mp4
+.DS_Store
+*.tmp
 

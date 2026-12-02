@@ -224,9 +224,15 @@ skill:
 
 CONSTRAINTS
 -----------
-- A bimanual carry needs a two-arm mode, Cohold + BimanualMove execution, a
-  BimanualGraspable/CoholdFeasible/DualArmMotion stream, and CoHolding in the
-  effects if the skill is intended to establish co-holding.
+- A complete bimanual carry-and-place skill uses arms.mode: both, two
+  pre-grasp MoveToPose calls, Cohold + BimanualMove execution, trailing Release
+  + Observe so both arms release inside target_region, and a
+  BimanualGraspable/CoholdFeasible/DualArmMotion stream.
+- Keep effects consistent with the final execution step! When Release runs at
+  the end of the skill, declare add: [AtPose(o, p_goal)] and del:
+  [AtPose(o, p_start)] (HandEmpty starts true and ends true; do NOT add
+  CoHolding because Release releases the grasp!). Only declare CoHolding in
+  effects.add if the skill intentionally omits Release.
 - Effect coverage must list every add/del predicate; each has a check.
 - Do not invent predicates, samplers, primitives, or AST operators.
 - Do not read or mention any oracle directory.  If generation is blocked by a
@@ -238,8 +244,9 @@ summary, and token/step usage if available.
 
 
 TASK_MESSAGE = (
-    "T1 task: move the tray into target_region. The initial library is only "
-    "single-arm pick/place. Diagnose the skill gap, synthesize ONE bimanual "
-    "co-holding carry skill in DSL v2, validate it, register it, replan, and "
-    "execute. Use the tools; do not write Python."
+    "T1 task: move the tray into target_region and release it cleanly. The "
+    "initial library is only single-arm pick/place. Diagnose the skill gap, "
+    "synthesize ONE bimanual co-holding carry-and-release skill in DSL v2, "
+    "validate it, register it, replan, and execute. Use the tools; do not "
+    "write Python."
 )

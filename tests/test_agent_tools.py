@@ -41,7 +41,9 @@ def _tools(
         registry,
         require_full_validation=False,
         default_levels=("L0",),
+        seed=77,
     )
+    assert tools.seed == 77
     return tools, registry
 
 

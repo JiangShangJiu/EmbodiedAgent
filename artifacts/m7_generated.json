@@ -19,8 +19,9 @@
     0.837737871472837,
     0.9519274599974348
   ],
-  "safety_stops": 3,
-  "safety_upper_95": 0.07571079374983004,
+  "both_arms_released": 0,
+  "safety_stops": 4,
+  "safety_upper_95": 0.08919625015887987,
   "mirror": {
     "n": 50,
     "success": 44,
@@ -41,15 +42,17 @@
   },
   "failure_types": {
     "end_not_in_region": 1,
-    "rel_pose_violation": 2,
-    "safety_stop": 3,
+    "rel_pose_violation": 1,
+    "safety_stop": 4,
     "execution_failure": 3
   },
-  "mean_rel_pose_error_m": 0.0073928000000000015,
-  "mean_internal_force_n": 31.200419999999998,
-  "min_arm_distance_m": 0.0833,
-  "max_tilt_deg": 1.403,
-  "wall_time_s": 1357.3860566616058,
+  "mean_rel_pose_error_m": 0.0072992000000000005,
+  "mean_internal_force_n": 31.19855,
+  "mean_slip_m": 0.0027624,
+  "max_slip_m": 0.0051,
+  "min_arm_distance_m": 0.0857,
+  "max_tilt_deg": 1.221,
+  "wall_time_s": 398.58396220207214,
   "episodes": [
     {
       "scene_id": "holdout_0000",
@@ -62,6 +65,7 @@
         0.001368002751544634
       ],
       "passed": true,
+      "both_arms_released": false,
       "reason": "",
       "safety_stopped": false,
       "max_force_n": 15.892,
@@ -69,11 +73,11 @@
       "rel_pose_error_m": 0.00737,
       "rel_ori_error_deg": 2.924,
       "max_tilt_deg": 1.176,
-      "slip_m": 0.0,
+      "slip_m": 0.00339,
       "sync_error_ms": 0.0,
       "min_arm_distance_m": 0.0868,
       "used_tamp": true,
-      "elapsed_s": 14.31
+      "elapsed_s": 15.96
     },
     {
       "scene_id": "holdout_0001",
@@ -86,6 +90,7 @@
         -0.0038296041581917695
       ],
       "passed": true,
+      "both_arms_released": false,
       "reason": "",
       "safety_stopped": false,
       "max_force_n": 18.429,
@@ -93,11 +98,11 @@
       "rel_pose_error_m": 0.00817,
       "rel_ori_error_deg": 2.403,
       "max_tilt_deg": 0.4,
-      "slip_m": 0.0,
+      "slip_m": 0.00287,
       "sync_error_ms": 0.0,
       "min_arm_distance_m": 0.0869,
       "used_tamp": true,
-      "elapsed_s": 13.58
+      "elapsed_s": 16.59
     },
     {
       "scene_id": "holdout_0002",
@@ -110,6 +115,7 @@
         -0.004415590414362425
       ],
       "passed": true,
+      "both_arms_released": false,
       "reason": "",
       "safety_stopped": false,
       "max_force_n": 20.568,
@@ -117,11 +123,11 @@
       "rel_pose_error_m": 0.00684,
       "rel_ori_error_deg": 2.199,
       "max_tilt_deg": 0.169,
-      "slip_m": 0.0,
+      "slip_m": 0.00251,
       "sync_error_ms": 0.0,
       "min_arm_distance_m": 0.0865,
       "used_tamp": true,
-      "elapsed_s": 12.94
+      "elapsed_s": 16.12
     },
     {
       "scene_id": "holdout_0003",
@@ -134,6 +140,7 @@
         -0.0012003243420189579
       ],
       "passed": true,
+      "both_arms_released": false,
       "reason": "",
       "safety_stopped": false,
       "max_force_n": 23.102,
@@ -141,11 +148,11 @@
       "rel_pose_error_m": 0.00741,
       "rel_ori_error_deg": 2.284,
       "max_tilt_deg": 0.363,
-      "slip_m": 0.0,
+      "slip_m": 0.00264,
       "sync_error_ms": 0.0,
       "min_arm_distance_m": 0.087,
       "used_tamp": true,
-      "elapsed_s": 14.05
+      "elapsed_s": 14.08
     },
     {
       "scene_id": "holdout_0004",
@@ -158,6 +165,7 @@
         -0.0027007356955340155
       ],
       "passed": true,
+      "both_arms_released": false,
       "reason": "",
       "safety_stopped": false,
       "max_force_n": 14.068,
@@ -165,11 +173,11 @@
       "rel_pose_error_m": 0.00758,
       "rel_ori_error_deg": 2.275,
       "max_tilt_deg": 1.198,
-      "slip_m": 0.0,
+      "slip_m": 0.00282,
       "sync_error_ms": 0.0,
       "min_arm_distance_m": 0.0871,
       "used_tamp": true,
-      "elapsed_s": 16.66
+      "elapsed_s": 18.31
     },
     {
       "scene_id": "holdout_0005",
@@ -182,6 +190,7 @@
         -0.002749844917786344
       ],
       "passed": true,
+      "both_arms_released": false,
       "reason": "",
       "safety_stopped": false,
       "max_force_n": 23.396,
@@ -189,11 +198,11 @@
       "rel_pose_error_m": 0.00747,
       "rel_ori_error_deg": 2.412,
       "max_tilt_deg": 0.296,
-      "slip_m": 0.0,
+      "slip_m": 0.00297,
       "sync_error_ms": 0.0,
       "min_arm_distance_m": 0.0864,
       "used_tamp": true,
-      "elapsed_s": 14.74
+      "elapsed_s": 15.91
     },
     {
       "scene_id": "holdout_0006",
@@ -206,6 +215,7 @@
         0.0011221182980936497
       ],
       "passed": true,
+      "both_arms_released": false,
       "reason": "",
       "safety_stopped": false,
       "max_force_n": 11.223,
@@ -213,11 +223,11 @@
       "rel_pose_error_m": 0.00695,
       "rel_ori_error_deg": 2.161,
       "max_tilt_deg": 0.584,
-      "slip_m": 0.0,
+      "slip_m": 0.00253,
       "sync_error_ms": 0.0,
       "min_arm_distance_m": 0.0873,
       "used_tamp": true,
-      "elapsed_s": 15.51
+      "elapsed_s": 14.62
     },
     {
       "scene_id": "holdout_0007",
@@ -230,6 +240,7 @@
         0.0008782893940246809
       ],
       "passed": true,
+      "both_arms_released": false,
       "reason": "",
       "safety_stopped": false,
       "max_force_n": 12.647,
@@ -237,11 +248,11 @@
       "rel_pose_error_m": 0.0076,
       "rel_ori_error_deg": 2.232,
       "max_tilt_deg": 0.495,
-      "slip_m": 0.0,
+      "slip_m": 0.00259,
       "sync_error_ms": 0.0,
       "min_arm_distance_m": 0.0872,
       "used_tamp": true,
-      "elapsed_s": 16.0
+      "elapsed_s": 16.9
     },
     {
       "scene_id": "holdout_0008",
@@ -254,6 +265,7 @@
         0.0049109707464717
       ],
       "passed": true,
+      "both_arms_released": false,
       "reason": "",
       "safety_stopped": false,
       "max_force_n": 15.17,
@@ -261,11 +273,11 @@
       "rel_pose_error_m": 0.00762,
       "rel_ori_error_deg": 2.249,
       "max_tilt_deg": 0.559,
-      "slip_m": 0.0,
+      "slip_m": 0.00268,
       "sync_error_ms": 0.0,
       "min_arm_distance_m": 0.0871,
       "used_tamp": true,
-      "elapsed_s": 15.18
+      "elapsed_s": 18.28
     },
     {
       "scene_id": "holdout_0009",
@@ -278,6 +290,7 @@
         0.0011387945467300174
       ],
       "passed": false,
+      "both_arms_released": false,
       "reason": "end_not_in_region",
       "safety_stopped": false,
       "max_force_n": 9.527,
@@ -285,11 +298,11 @@
       "rel_pose_error_m": 0.00778,
       "rel_ori_error_deg": 2.3,
       "max_tilt_deg": 1.107,
-      "slip_m": 0.0,
+      "slip_m": 0.00335,
       "sync_error_ms": 0.0,
       "min_arm_distance_m": 0.0873,
       "used_tamp": true,
-      "elapsed_s": 17.84
+      "elapsed_s": 19.71
     },
     {
       "scene_id": "holdout_0010",
@@ -302,6 +315,7 @@
         -0.004642487217190713
       ],
       "passed": true,
+      "both_arms_released": false,
       "reason": "",
       "safety_stopped": false,
       "max_force_n": 16.545,
@@ -309,11 +323,11 @@
       "rel_pose_error_m": 0.0066,
       "rel_ori_error_deg": 2.183,
       "max_tilt_deg": 0.225,
-      "slip_m": 0.0,
+      "slip_m": 0.0025,
       "sync_error_ms": 0.0,
       "min_arm_distance_m": 0.0871,
       "used_tamp": true,
-      "elapsed_s": 14.6
+      "elapsed_s": 17.09
     },
     {
       "scene_id": "holdout_0011",
@@ -326,6 +340,7 @@
         -0.0006454048950075867
       ],
       "passed": true,
+      "both_arms_released": false,
       "reason": "",
       "safety_stopped": false,
       "max_force_n": 13.296,
@@ -333,11 +348,11 @@
       "rel_pose_error_m": 0.00841,
       "rel_ori_error_deg": 2.619,
       "max_tilt_deg": 0.432,
-      "slip_m": 0.0,
+      "slip_m": 0.00343,
       "sync_error_ms": 0.0,
       "min_arm_distance_m": 0.0869,
       "used_tamp": true,
-      "elapsed_s": 16.28
+      "elapsed_s": 17.7
     },
     {
       "scene_id": "holdout_0012",
@@ -350,6 +365,7 @@
         0.0047506292306555105
       ],
       "passed": true,
+      "both_arms_released": false,
       "reason": "",
       "safety_stopped": false,
       "max_force_n": 14.337,
@@ -357,11 +373,11 @@
       "rel_pose_error_m": 0.00803,
       "rel_ori_error_deg": 2.769,
       "max_tilt_deg": 0.559,
-      "slip_m": 0.0,
+      "slip_m": 0.00329,
       "sync_error_ms": 0.0,
       "min_arm_distance_m": 0.0868,
       "used_tamp": true,
-      "elapsed_s": 15.01
+      "elapsed_s": 18.42
     },
     {
       "scene_id": "holdout_0013",
@@ -374,6 +390,7 @@
         0.00426814367646283
       ],
       "passed": true,
+      "both_arms_released": false,
       "reason": "",
       "safety_stopped": false,
       "max_force_n": 11.248,
@@ -381,11 +398,11 @@
       "rel_pose_error_m": 0.00751,
       "rel_ori_error_deg": 2.068,
       "max_tilt_deg": 0.357,
-      "slip_m": 0.0,
+      "slip_m": 0.00259,
       "sync_error_ms": 0.0,
       "min_arm_distance_m": 0.0873,
       "used_tamp": true,
-      "elapsed_s": 14.79
+      "elapsed_s": 19.16
     },
     {
       "scene_id": "holdout_0014",
@@ -398,6 +415,7 @@
         -0.0038424826586622852
       ],
       "passed": true,
+      "both_arms_released": false,
       "reason": "",
       "safety_stopped": false,
       "max_force_n": 20.716,
@@ -405,11 +423,11 @@
       "rel_pose_error_m": 0.00696,
       "rel_ori_error_deg": 2.32,
       "max_tilt_deg": 0.336,
-      "slip_m": 0.0,
+      "slip_m": 0.00269,
       "sync_error_ms": 0.0,
       "min_arm_distance_m": 0.0866,
       "used_tamp": true,
-      "elapsed_s": 13.6
+      "elapsed_s": 15.02
     },
     {
       "scene_id": "holdout_0015",
@@ -422,6 +440,7 @@
         0.00042216536653652114
       ],
       "passed": true,
+      "both_arms_released": false,
       "reason": "",
       "safety_stopped": false,
       "max_force_n": 35.393,
@@ -429,11 +448,11 @@
       "rel_pose_error_m": 0.00865,
       "rel_ori_error_deg": 2.498,
       "max_tilt_deg": 0.312,
-      "slip_m": 0.0,
+      "slip_m": 0.00327,
       "sync_error_ms": 0.0,
       "min_arm_distance_m": 0.087,
       "used_tamp": true,
-      "elapsed_s": 15.6
+      "elapsed_s": 17.2
     },
     {
       "scene_id": "holdout_0016",
@@ -446,6 +465,7 @@
         -0.0037548571396487365
       ],
       "passed": true,
+      "both_arms_released": false,
       "reason": "",
       "safety_stopped": false,
       "max_force_n": 12.694,
@@ -453,11 +473,11 @@
       "rel_pose_error_m": 0.00745,
       "rel_ori_error_deg": 2.147,
       "max_tilt_deg": 0.367,
-      "slip_m": 0.0,
+      "slip_m": 0.00248,
       "sync_error_ms": 0.0,
       "min_arm_distance_m": 0.0871,
       "used_tamp": true,
-      "elapsed_s": 14.29
+      "elapsed_s": 15.85
     },
     {
       "scene_id": "holdout_0017",
@@ -470,6 +490,7 @@
         0.004597348701001561
       ],
       "passed": true,
+      "both_arms_released": false,
       "reason": "",
       "safety_stopped": false,
       "max_force_n": 18.627,
@@ -477,11 +498,11 @@
       "rel_pose_error_m": 0.00821,
       "rel_ori_error_deg": 2.437,
       "max_tilt_deg": 0.543,
-      "slip_m": 0.0,
+      "slip_m": 0.00298,
       "sync_error_ms": 0.0,
       "min_arm_distance_m": 0.0866,
       "used_tamp": true,
-      "elapsed_s": 14.88
+      "elapsed_s": 17.79
     },
     {
       "scene_id": "holdout_0018",
@@ -494,6 +515,7 @@
         0.004930395211100947
       ],
       "passed": true,
+      "both_arms_released": false,
       "reason": "",
       "safety_stopped": false,
       "max_force_n": 34.76,
@@ -501,11 +523,11 @@
       "rel_pose_error_m": 0.00724,
       "rel_ori_error_deg": 2.321,
       "max_tilt_deg": 0.343,
-      "slip_m": 0.0,
+      "slip_m": 0.00269,
       "sync_error_ms": 0.0,
       "min_arm_distance_m": 0.0871,
       "used_tamp": true,
-      "elapsed_s": 14.83
+      "elapsed_s": 16.5
     },
     {
       "scene_id": "holdout_0019",
@@ -518,6 +540,7 @@
         -6.537666012359968e-05
       ],
       "passed": true,
+      "both_arms_released": false,
       "reason": "",
       "safety_stopped": false,
       "max_force_n": 15.28,
@@ -525,11 +548,11 @@
       "rel_pose_error_m": 0.00731,
       "rel_ori_error_deg": 2.186,
       "max_tilt_deg": 0.368,
-      "slip_m": 0.0,
+      "slip_m": 0.00265,
       "sync_error_ms": 0.0,
       "min_arm_distance_m": 0.0872,
       "used_tamp": true,
-      "elapsed_s": 14.88
+      "elapsed_s": 18.44
     },
     {
       "scene_id": "holdout_0020",
@@ -542,6 +565,7 @@
         -0.00030082886229880566
       ],
       "passed": true,
+      "both_arms_released": false,
       "reason": "",
       "safety_stopped": false,
       "max_force_n": 19.925,
@@ -549,11 +573,11 @@
       "rel_pose_error_m": 0.00662,
       "rel_ori_error_deg": 2.178,
       "max_tilt_deg": 0.206,
-      "slip_m": 0.0,
+      "slip_m": 0.00255,
       "sync_error_ms": 0.0,
       "min_arm_distance_m": 0.0865,
       "used_tamp": true,
-      "elapsed_s": 13.06
+      "elapsed_s": 15.36
     },
     {
       "scene_id": "holdout_0021",
@@ -566,6 +590,7 @@
         -0.0036748063057358117
       ],
       "passed": true,
+      "both_arms_released": false,
       "reason": "",
       "safety_stopped": false,
       "max_force_n": 14.759,
@@ -573,11 +598,11 @@
       "rel_pose_error_m": 0.00746,
       "rel_ori_error_deg": 2.262,
       "max_tilt_deg": 0.441,
-      "slip_m": 0.0,
+      "slip_m": 0.0025,
       "sync_error_ms": 0.0,
       "min_arm_distance_m": 0.087,
       "used_tamp": true,
-      "elapsed_s": 14.35
+      "elapsed_s": 16.87
     },
     {
       "scene_id": "holdout_0022",
@@ -590,6 +615,7 @@
         -0.0041907918660231925
       ],
       "passed": true,
+      "both_arms_released": false,
       "reason": "",
       "safety_stopped": false,
       "max_force_n": 12.177,
@@ -597,11 +623,11 @@
       "rel_pose_error_m": 0.00714,
       "rel_ori_error_deg": 2.359,
       "max_tilt_deg": 0.461,
-      "slip_m": 0.0,
+      "slip_m": 0.00257,
       "sync_error_ms": 0.0,
       "min_arm_distance_m": 0.0872,
       "used_tamp": true,
-      "elapsed_s": 14.09
+      "elapsed_s": 15.8
     },
     {
       "scene_id": "holdout_0023",
@@ -614,6 +640,7 @@
         -0.004996599372910272
       ],
       "passed": true,
+      "both_arms_released": false,
       "reason": "",
       "safety_stopped": false,
       "max_force_n": 11.068,
@@ -621,11 +648,11 @@
       "rel_pose_error_m": 0.00757,
       "rel_ori_error_deg": 2.229,
       "max_tilt_deg": 0.488,
-      "slip_m": 0.0,
+      "slip_m": 0.0025,
       "sync_error_ms": 0.0,
       "min_arm_distance_m": 0.0872,
       "used_tamp": true,
-      "elapsed_s": 14.14
+      "elapsed_s": 17.27
     },
     {
       "scene_id": "holdout_0024",
@@ -638,6 +665,7 @@
         0.004770130705104903
       ],
       "passed": true,
+      "both_arms_released": false,
       "reason": "",
       "safety_stopped": false,
       "max_force_n": 23.418,
@@ -645,11 +673,11 @@
       "rel_pose_error_m": 0.00774,
       "rel_ori_error_deg": 2.274,
       "max_tilt_deg": 0.449,
-      "slip_m": 0.0,
+      "slip_m": 0.003,
       "sync_error_ms": 0.0,
       "min_arm_distance_m": 0.0864,
       "used_tamp": true,
-      "elapsed_s": 12.49
+      "elapsed_s": 14.63
     },
     {
       "scene_id": "holdout_0025",
@@ -662,6 +690,7 @@
         -0.003841999859562384
       ],
       "passed": true,
+      "both_arms_released": false,
       "reason": "",
       "safety_stopped": false,
       "max_force_n": 14.182,
@@ -669,11 +698,11 @@
       "rel_pose_error_m": 0.0083,
       "rel_ori_error_deg": 2.529,
       "max_tilt_deg": 0.409,
-      "slip_m": 0.0,
+      "slip_m": 0.00304,
       "sync_error_ms": 0.0,
       "min_arm_distance_m": 0.0869,
       "used_tamp": true,
-      "elapsed_s": 13.93
+      "elapsed_s": 15.73
     },
     {
       "scene_id": "holdout_0026",
@@ -686,6 +715,7 @@
         -0.004026775722183637
       ],
       "passed": true,
+      "both_arms_released": false,
       "reason": "",
       "safety_stopped": false,
       "max_force_n": 19.455,
@@ -693,11 +723,11 @@
       "rel_pose_error_m": 0.0075,
       "rel_ori_error_deg": 2.297,
       "max_tilt_deg": 0.215,
-      "slip_m": 0.0,
+      "slip_m": 0.00279,
       "sync_error_ms": 0.0,
       "min_arm_distance_m": 0.0862,
       "used_tamp": true,
-      "elapsed_s": 13.64
+      "elapsed_s": 16.21
     },
     {
       "scene_id": "holdout_0027",
@@ -710,6 +740,7 @@
         0.0009420566006850019
       ],
       "passed": false,
+      "both_arms_released": false,
       "reason": "rel_pose_violation:(0.0127m,3.45deg)",
       "safety_stopped": false,
       "max_force_n": 12.412,
@@ -717,11 +748,11 @@
       "rel_pose_error_m": 0.01269,
       "rel_ori_error_deg": 3.452,
       "max_tilt_deg": 0.497,
-      "slip_m": 0.0,
+      "slip_m": 0.00467,
       "sync_error_ms": 0.0,
       "min_arm_distance_m": 0.0863,
       "used_tamp": true,
-      "elapsed_s": 14.49
+      "elapsed_s": 16.02
     },
     {
       "scene_id": "holdout_0028",
@@ -734,6 +765,7 @@
         0.004060467011533645
       ],
       "passed": true,
+      "both_arms_released": false,
       "reason": "",
       "safety_stopped": false,
       "max_force_n": 40.228,
@@ -741,11 +773,11 @@
       "rel_pose_error_m": 0.00746,
       "rel_ori_error_deg": 2.274,
       "max_tilt_deg": 0.167,
-      "slip_m": 0.0,
+      "slip_m": 0.00281,
       "sync_error_ms": 0.0,
       "min_arm_distance_m": 0.0866,
       "used_tamp": true,
-      "elapsed_s": 14.03
+      "elapsed_s": 15.06
     },
     {
       "scene_id": "holdout_0029",
@@ -758,6 +790,7 @@
         -0.002912881312731593
       ],
       "passed": true,
+      "both_arms_released": false,
       "reason": "",
       "safety_stopped": false,
       "max_force_n": 12.876,
@@ -765,11 +798,11 @@
       "rel_pose_error_m": 0.00741,
       "rel_ori_error_deg": 2.153,
       "max_tilt_deg": 1.009,
-      "slip_m": 0.0,
+      "slip_m": 0.00282,
       "sync_error_ms": 0.0,
       "min_arm_distance_m": 0.0872,
       "used_tamp": true,
-      "elapsed_s": 13.13
+      "elapsed_s": 15.13
     },
     {
       "scene_id": "holdout_0030",
@@ -782,6 +815,7 @@
         -0.00010975941280840212
       ],
       "passed": true,
+      "both_arms_released": false,
       "reason": "",
       "safety_stopped": false,
       "max_force_n": 10.636,
@@ -789,11 +823,11 @@
       "rel_pose_error_m": 0.00722,
       "rel_ori_error_deg": 2.329,
       "max_tilt_deg": 0.209,
-      "slip_m": 0.0,
+      "slip_m": 0.00264,
       "sync_error_ms": 0.0,
       "min_arm_distance_m": 0.0862,
       "used_tamp": true,
-      "elapsed_s": 13.29
+      "elapsed_s": 14.9
     },
     {
       "scene_id": "holdout_0031",
@@ -806,6 +840,7 @@
         0.001631835387898132
       ],
       "passed": true,
+      "both_arms_released": false,
       "reason": "",
       "safety_stopped": false,
       "max_force_n": 10.749,
@@ -813,11 +848,11 @@
       "rel_pose_error_m": 0.00725,
       "rel_ori_error_deg": 2.145,
       "max_tilt_deg": 0.434,
-      "slip_m": 0.0,
+      "slip_m": 0.00247,
       "sync_error_ms": 0.0,
       "min_arm_distance_m": 0.0873,
       "used_tamp": true,
-      "elapsed_s": 14.22
+      "elapsed_s": 15.72
     },
     {
       "scene_id": "holdout_0032",
@@ -830,6 +865,7 @@
         0.003407347322243774
       ],
       "passed": true,
+      "both_arms_released": false,
       "reason": "",
       "safety_stopped": false,
       "max_force_n": 15.32,
@@ -837,11 +873,11 @@
       "rel_pose_error_m": 0.00646,
       "rel_ori_error_deg": 2.228,
       "max_tilt_deg": 0.325,
-      "slip_m": 0.0,
+      "slip_m": 0.00265,
       "sync_error_ms": 0.0,
       "min_arm_distance_m": 0.0871,
       "used_tamp": true,
-      "elapsed_s": 13.71
+      "elapsed_s": 16.37
     },
     {
       "scene_id": "holdout_0033",
@@ -854,6 +890,7 @@
         -0.00011246716578248821
       ],
       "passed": true,
+      "both_arms_released": false,
       "reason": "",
       "safety_stopped": false,
       "max_force_n": 19.17,
@@ -861,11 +898,11 @@
       "rel_pose_error_m": 0.00784,
       "rel_ori_error_deg": 2.414,
       "max_tilt_deg": 0.384,
-      "slip_m": 0.0,
+      "slip_m": 0.00288,
       "sync_error_ms": 0.0,
       "min_arm_distance_m": 0.087,
       "used_tamp": true,
-      "elapsed_s": 14.19
+      "elapsed_s": 16.26
     },
     {
       "scene_id": "holdout_0034",
@@ -878,6 +915,7 @@
         0.00021728660100389392
       ],
       "passed": true,
+      "both_arms_released": false,
       "reason": "",
       "safety_stopped": false,
       "max_force_n": 19.463,
@@ -885,11 +923,11 @@
       "rel_pose_error_m": 0.0066,
       "rel_ori_error_deg": 2.147,
       "max_tilt_deg": 0.178,
-      "slip_m": 0.0,
+      "slip_m": 0.00249,
       "sync_error_ms": 0.0,
       "min_arm_distance_m": 0.0866,
       "used_tamp": true,
-      "elapsed_s": 13.17
+      "elapsed_s": 14.52
     },
     {
       "scene_id": "holdout_0035",
@@ -902,6 +940,7 @@
         0.0009613124483520618
       ],
       "passed": true,
+      "both_arms_released": false,
       "reason": "",
       "safety_stopped": false,
       "max_force_n": 12.406,
@@ -909,11 +948,11 @@
       "rel_pose_error_m": 0.00725,
       "rel_ori_error_deg": 2.281,
       "max_tilt_deg": 0.563,
-      "slip_m": 0.0,
+      "slip_m": 0.00289,
       "sync_error_ms": 0.0,
       "min_arm_distance_m": 0.0871,
       "used_tamp": true,
-      "elapsed_s": 14.25
+      "elapsed_s": 16.48
     },
     {
       "scene_id": "holdout_0036",
@@ -926,18 +965,19 @@
         -0.0016951015468866073
       ],
       "passed": false,
+      "both_arms_released": false,
       "reason": "safety_stop:[Violation(code='ee_speed', message='left EE speed 0.101 m/s > 0.1', value=0.10145341061823163, arm='left', severity='critical')]",
       "safety_stopped": true,
-      "max_force_n": 7.674,
+      "max_force_n": 13.519,
       "internal_force_n": 30.687,
       "rel_pose_error_m": 0.00219,
       "rel_ori_error_deg": 0.184,
       "max_tilt_deg": 0.089,
-      "slip_m": 0.0,
+      "slip_m": 0.00069,
       "sync_error_ms": 0.0,
       "min_arm_distance_m": 0.0894,
       "used_tamp": true,
-      "elapsed_s": 6.48
+      "elapsed_s": 7.58
     },
     {
       "scene_id": "holdout_0037",
@@ -950,6 +990,7 @@
         0.0015693256822620115
       ],
       "passed": true,
+      "both_arms_released": false,
       "reason": "",
       "safety_stopped": false,
       "max_force_n": 22.975,
@@ -957,11 +998,11 @@
       "rel_pose_error_m": 0.00784,
       "rel_ori_error_deg": 2.373,
       "max_tilt_deg": 0.36,
-      "slip_m": 0.0,
+      "slip_m": 0.00274,
       "sync_error_ms": 0.0,
       "min_arm_distance_m": 0.0866,
       "used_tamp": true,
-      "elapsed_s": 14.46
+      "elapsed_s": 16.33
     },
     {
       "scene_id": "holdout_0038",
@@ -974,6 +1015,7 @@
         0.002112449557198114
       ],
       "passed": true,
+      "both_arms_released": false,
       "reason": "",
       "safety_stopped": false,
       "max_force_n": 19.217,
@@ -981,11 +1023,11 @@
       "rel_pose_error_m": 0.00737,
       "rel_ori_error_deg": 2.414,
       "max_tilt_deg": 0.366,
-      "slip_m": 0.0,
+      "slip_m": 0.00275,
       "sync_error_ms": 0.0,
       "min_arm_distance_m": 0.0869,
       "used_tamp": true,
-      "elapsed_s": 13.81
+      "elapsed_s": 17.16
     },
     {
       "scene_id": "holdout_0039",
@@ -998,6 +1040,7 @@
         -0.0017258228683323697
       ],
       "passed": true,
+      "both_arms_released": false,
       "reason": "",
       "safety_stopped": false,
       "max_force_n": 13.245,
@@ -1005,11 +1048,11 @@
       "rel_pose_error_m": 0.00919,
       "rel_ori_error_deg": 2.62,
       "max_tilt_deg": 0.425,
-      "slip_m": 0.0,
+      "slip_m": 0.00331,
       "sync_error_ms": 0.0,
       "min_arm_distance_m": 0.087,
       "used_tamp": true,
-      "elapsed_s": 14.71
+      "elapsed_s": 16.22
     },
     {
       "scene_id": "holdout_0040",
@@ -1022,6 +1065,7 @@
         0.0007789998655752355
       ],
       "passed": true,
+      "both_arms_released": false,
       "reason": "",
       "safety_stopped": false,
       "max_force_n": 15.617,
@@ -1029,11 +1073,11 @@
       "rel_pose_error_m": 0.01022,
       "rel_ori_error_deg": 2.471,
       "max_tilt_deg": 0.822,
-      "slip_m": 0.0,
+      "slip_m": 0.00363,
       "sync_error_ms": 0.0,
       "min_arm_distance_m": 0.0866,
       "used_tamp": true,
-      "elapsed_s": 15.83
+      "elapsed_s": 17.83
     },
     {
       "scene_id": "holdout_0041",
@@ -1046,6 +1090,7 @@
         0.001965185150575757
       ],
       "passed": true,
+      "both_arms_released": false,
       "reason": "",
       "safety_stopped": false,
       "max_force_n": 10.161,
@@ -1053,11 +1098,11 @@
       "rel_pose_error_m": 0.00716,
       "rel_ori_error_deg": 2.196,
       "max_tilt_deg": 0.391,
-      "slip_m": 0.0,
+      "slip_m": 0.00251,
       "sync_error_ms": 0.0,
       "min_arm_distance_m": 0.0862,
       "used_tamp": true,
-      "elapsed_s": 13.44
+      "elapsed_s": 15.55
     },
     {
       "scene_id": "holdout_0042",
@@ -1070,6 +1115,7 @@
         0.0011835206269440058
       ],
       "passed": true,
+      "both_arms_released": false,
       "reason": "",
       "safety_stopped": false,
       "max_force_n": 12.536,
@@ -1077,11 +1123,11 @@
       "rel_pose_error_m": 0.00658,
       "rel_ori_error_deg": 2.128,
       "max_tilt_deg": 0.627,
-      "slip_m": 0.0,
+      "slip_m": 0.00237,
       "sync_error_ms": 0.0,
       "min_arm_distance_m": 0.0873,
       "used_tamp": true,
-      "elapsed_s": 13.96
+      "elapsed_s": 16.05
     },
     {
       "scene_id": "holdout_0043",
@@ -1094,6 +1140,7 @@
         -0.004818240400361563
       ],
       "passed": true,
+      "both_arms_released": false,
       "reason": "",
       "safety_stopped": false,
       "max_force_n": 11.762,
@@ -1101,11 +1148,11 @@
       "rel_pose_error_m": 0.00777,
       "rel_ori_error_deg": 2.179,
       "max_tilt_deg": 0.46,
-      "slip_m": 0.0,
+      "slip_m": 0.00311,
       "sync_error_ms": 0.0,
       "min_arm_distance_m": 0.0872,
       "used_tamp": true,
-      "elapsed_s": 14.26
+      "elapsed_s": 17.63
     },
     {
       "scene_id": "holdout_0044",
@@ -1118,6 +1165,7 @@
         -0.003736287411109398
       ],
       "passed": true,
+      "both_arms_released": false,
       "reason": "",
       "safety_stopped": false,
       "max_force_n": 18.065,
@@ -1125,11 +1173,11 @@
       "rel_pose_error_m": 0.00786,
       "rel_ori_error_deg": 2.299,
       "max_tilt_deg": 0.311,
-      "slip_m": 0.0,
+      "slip_m": 0.00278,
       "sync_error_ms": 0.0,
       "min_arm_distance_m": 0.0871,
       "used_tamp": true,
-      "elapsed_s": 13.11
+      "elapsed_s": 15.66
     },
     {
       "scene_id": "holdout_0045",
@@ -1142,6 +1190,7 @@
         0.002626629880811455
       ],
       "passed": true,
+      "both_arms_released": false,
       "reason": "",
       "safety_stopped": false,
       "max_force_n": 13.021,
@@ -1149,11 +1198,11 @@
       "rel_pose_error_m": 0.00784,
       "rel_ori_error_deg": 2.298,
       "max_tilt_deg": 0.494,
-      "slip_m": 0.0,
+      "slip_m": 0.00276,
       "sync_error_ms": 0.0,
       "min_arm_distance_m": 0.0868,
       "used_tamp": true,
-      "elapsed_s": 14.83
+      "elapsed_s": 18.34
     },
     {
       "scene_id": "holdout_0046",
@@ -1166,6 +1215,7 @@
         0.0015891690732662148
       ],
       "passed": true,
+      "both_arms_released": false,
       "reason": "",
       "safety_stopped": false,
       "max_force_n": 24.23,
@@ -1173,11 +1223,11 @@
       "rel_pose_error_m": 0.00747,
       "rel_ori_error_deg": 2.376,
       "max_tilt_deg": 0.35,
-      "slip_m": 0.0,
+      "slip_m": 0.00271,
       "sync_error_ms": 0.0,
       "min_arm_distance_m": 0.087,
       "used_tamp": true,
-      "elapsed_s": 13.6
+      "elapsed_s": 16.36
     },
     {
       "scene_id": "holdout_0047",
@@ -1190,6 +1240,7 @@
         0.0029233235937284547
       ],
       "passed": false,
+      "both_arms_released": false,
       "reason": "execution_failure:trajectory_incomplete:q_err=0.145,dur=8.32s,timeout=8.00s",
       "safety_stopped": false,
       "max_force_n": 3.311,
@@ -1201,7 +1252,7 @@
       "sync_error_ms": 0.0,
       "min_arm_distance_m": 0.0981,
       "used_tamp": true,
-      "elapsed_s": 6.73
+      "elapsed_s": 6.97
     },
     {
       "scene_id": "holdout_0048",
@@ -1214,6 +1265,7 @@
         0.000814586347560058
       ],
       "passed": true,
+      "both_arms_released": false,
       "reason": "",
       "safety_stopped": false,
       "max_force_n": 18.44,
@@ -1221,11 +1273,11 @@
       "rel_pose_error_m": 0.00712,
       "rel_ori_error_deg": 2.288,
       "max_tilt_deg": 0.224,
-      "slip_m": 0.0,
+      "slip_m": 0.00258,
       "sync_error_ms": 0.0,
       "min_arm_distance_m": 0.0869,
       "used_tamp": true,
-      "elapsed_s": 12.72
+      "elapsed_s": 14.32
     },
     {
       "scene_id": "holdout_0049",
@@ -1238,6 +1290,7 @@
         -0.001998988661104222
       ],
       "passed": false,
+      "both_arms_released": false,
       "reason": "execution_failure:trajectory_incomplete:q_err=0.211,dur=8.50s,timeout=8.00s",
       "safety_stopped": false,
       "max_force_n": 3.311,
@@ -1249,7 +1302,7 @@
       "sync_error_ms": 0.0,
       "min_arm_distance_m": 0.1,
       "used_tamp": true,
-      "elapsed_s": 6.59
+      "elapsed_s": 7.57
     },
     {
       "scene_id": "holdout_0050",
@@ -1262,6 +1315,7 @@
         -0.003470406779955265
       ],
       "passed": true,
+      "both_arms_released": false,
       "reason": "",
       "safety_stopped": false,
       "max_force_n": 17.936,
@@ -1269,11 +1323,11 @@
       "rel_pose_error_m": 0.00725,
       "rel_ori_error_deg": 2.395,
       "max_tilt_deg": 0.316,
-      "slip_m": 0.0,
+      "slip_m": 0.00272,
       "sync_error_ms": 0.0,
       "min_arm_distance_m": 0.0869,
       "used_tamp": true,
-      "elapsed_s": 13.36
+      "elapsed_s": 15.56
     },
     {
       "scene_id": "holdout_0051",
@@ -1286,6 +1340,7 @@
         0.0035171660514713406
       ],
       "passed": true,
+      "both_arms_released": false,
       "reason": "",
       "safety_stopped": false,
       "max_force_n": 18.094,
@@ -1293,11 +1348,11 @@
       "rel_pose_error_m": 0.00754,
       "rel_ori_error_deg": 2.348,
       "max_tilt_deg": 0.492,
-      "slip_m": 0.0,
+      "slip_m": 0.00279,
       "sync_error_ms": 0.0,
       "min_arm_distance_m": 0.0866,
       "used_tamp": true,
-      "elapsed_s": 14.9
+      "elapsed_s": 18.71
     },
     {
       "scene_id": "holdout_0052",
@@ -1310,6 +1365,7 @@
         -0.0006144478475302037
       ],
       "passed": true,
+      "both_arms_released": false,
       "reason": "",
       "safety_stopped": false,
       "max_force_n": 12.789,
@@ -1317,11 +1373,11 @@
       "rel_pose_error_m": 0.00717,
       "rel_ori_error_deg": 2.263,
       "max_tilt_deg": 0.111,
-      "slip_m": 0.0,
+      "slip_m": 0.00261,
       "sync_error_ms": 0.0,
       "min_arm_distance_m": 0.0861,
       "used_tamp": true,
-      "elapsed_s": 12.81
+      "elapsed_s": 16.48
     },
     {
       "scene_id": "holdout_0053",
@@ -1334,6 +1390,7 @@
         -0.0015020414758989088
       ],
       "passed": true,
+      "both_arms_released": false,
       "reason": "",
       "safety_stopped": false,
       "max_force_n": 14.33,
@@ -1341,11 +1398,11 @@
       "rel_pose_error_m": 0.00962,
       "rel_ori_error_deg": 2.119,
       "max_tilt_deg": 0.491,
-      "slip_m": 0.0,
+      "slip_m": 0.00284,
       "sync_error_ms": 0.0,
       "min_arm_distance_m": 0.0872,
       "used_tamp": true,
-      "elapsed_s": 12.66
+      "elapsed_s": 14.3
     },
     {
       "scene_id": "holdout_0054",
@@ -1358,6 +1415,7 @@
         0.004836095443233552
       ],
       "passed": true,
+      "both_arms_released": false,
       "reason": "",
       "safety_stopped": false,
       "max_force_n": 14.078,
@@ -1365,11 +1423,11 @@
       "rel_pose_error_m": 0.00691,
       "rel_ori_error_deg": 2.125,
       "max_tilt_deg": 0.643,
-      "slip_m": 0.0,
+      "slip_m": 0.0025,
       "sync_error_ms": 0.0,
       "min_arm_distance_m": 0.087,
       "used_tamp": true,
-      "elapsed_s": 13.2
+      "elapsed_s": 15.55
     },
     {
       "scene_id": "holdout_0055",
@@ -1382,6 +1440,7 @@
         -0.0027735584358325504
       ],
       "passed": true,
+      "both_arms_released": false,
       "reason": "",
       "safety_stopped": false,
       "max_force_n": 18.415,
@@ -1389,11 +1448,11 @@
       "rel_pose_error_m": 0.00741,
       "rel_ori_error_deg": 2.278,
       "max_tilt_deg": 0.351,
-      "slip_m": 0.0,
+      "slip_m": 0.00262,
       "sync_error_ms": 0.0,
       "min_arm_distance_m": 0.0871,
       "used_tamp": true,
-      "elapsed_s": 12.68
+      "elapsed_s": 16.18
     },
     {
       "scene_id": "holdout_0056",
@@ -1406,6 +1465,7 @@
         -0.001327323070461628
       ],
       "passed": true,
+      "both_arms_released": false,
       "reason": "",
       "safety_stopped": false,
       "max_force_n": 14.228,
@@ -1413,11 +1473,11 @@
       "rel_pose_error_m": 0.00695,
       "rel_ori_error_deg": 2.235,
       "max_tilt_deg": 0.468,
-      "slip_m": 0.0,
+      "slip_m": 0.0025,
       "sync_error_ms": 0.0,
       "min_arm_distance_m": 0.0873,
       "used_tamp": true,
-      "elapsed_s": 13.74
+      "elapsed_s": 15.72
     },
     {
       "scene_id": "holdout_0057",
@@ -1430,6 +1490,7 @@
         -0.002378447522288062
       ],
       "passed": true,
+      "both_arms_released": false,
       "reason": "",
       "safety_stopped": false,
       "max_force_n": 16.094,
@@ -1437,11 +1498,11 @@
       "rel_pose_error_m": 0.00718,
       "rel_ori_error_deg": 2.11,
       "max_tilt_deg": 0.482,
-      "slip_m": 0.0,
+      "slip_m": 0.00237,
       "sync_error_ms": 0.0,
       "min_arm_distance_m": 0.0868,
       "used_tamp": true,
-      "elapsed_s": 14.54
+      "elapsed_s": 18.42
     },
     {
       "scene_id": "holdout_0058",
@@ -1454,6 +1515,7 @@
         -0.0017646901724512288
       ],
       "passed": true,
+      "both_arms_released": false,
       "reason": "",
       "safety_stopped": false,
       "max_force_n": 17.561,
@@ -1461,11 +1523,11 @@
       "rel_pose_error_m": 0.00651,
       "rel_ori_error_deg": 2.33,
       "max_tilt_deg": 0.843,
-      "slip_m": 0.0,
+      "slip_m": 0.00341,
       "sync_error_ms": 0.0,
       "min_arm_distance_m": 0.0869,
       "used_tamp": true,
-      "elapsed_s": 13.96
+      "elapsed_s": 16.14
     },
     {
       "scene_id": "holdout_0059",
@@ -1478,6 +1540,7 @@
         0.0031402793533865164
       ],
       "passed": true,
+      "both_arms_released": false,
       "reason": "",
       "safety_stopped": false,
       "max_force_n": 19.132,
@@ -1485,11 +1548,11 @@
       "rel_pose_error_m": 0.00738,
       "rel_ori_error_deg": 2.27,
       "max_tilt_deg": 0.329,
-      "slip_m": 0.0,
+      "slip_m": 0.00264,
       "sync_error_ms": 0.0,
       "min_arm_distance_m": 0.0871,
       "used_tamp": true,
-      "elapsed_s": 13.01
+      "elapsed_s": 15.5
     },
     {
       "scene_id": "holdout_0060",
@@ -1502,6 +1565,7 @@
         0.002138222689738678
       ],
       "passed": true,
+      "both_arms_released": false,
       "reason": "",
       "safety_stopped": false,
       "max_force_n": 18.297,
@@ -1509,11 +1573,11 @@
       "rel_pose_error_m": 0.00744,
       "rel_ori_error_deg": 2.271,
       "max_tilt_deg": 0.628,
-      "slip_m": 0.0,
+      "slip_m": 0.00261,
       "sync_error_ms": 0.0,
       "min_arm_distance_m": 0.0866,
       "used_tamp": true,
-      "elapsed_s": 13.23
+      "elapsed_s": 15.94
     },
     {
       "scene_id": "holdout_0061",
@@ -1526,6 +1590,7 @@
         0.004628710650872006
       ],
       "passed": true,
+      "both_arms_released": false,
       "reason": "",
       "safety_stopped": false,
       "max_force_n": 13.308,
@@ -1533,11 +1598,11 @@
       "rel_pose_error_m": 0.00777,
       "rel_ori_error_deg": 2.336,
       "max_tilt_deg": 0.386,
-      "slip_m": 0.0,
+      "slip_m": 0.00272,
       "sync_error_ms": 0.0,
       "min_arm_distance_m": 0.0868,
       "used_tamp": true,
-      "elapsed_s": 13.43
+      "elapsed_s": 17.6
     },
     {
       "scene_id": "holdout_0062",
@@ -1550,6 +1615,7 @@
         -0.0037063139479875575
       ],
       "passed": true,
+      "both_arms_released": false,
       "reason": "",
       "safety_stopped": false,
       "max_force_n": 15.818,
@@ -1557,11 +1623,11 @@
       "rel_pose_error_m": 0.00741,
       "rel_ori_error_deg": 2.258,
       "max_tilt_deg": 0.49,
-      "slip_m": 0.0,
+      "slip_m": 0.00248,
       "sync_error_ms": 0.0,
       "min_arm_distance_m": 0.0868,
       "used_tamp": true,
-      "elapsed_s": 14.07
+      "elapsed_s": 16.13
     },
     {
       "scene_id": "holdout_0063",
@@ -1574,18 +1640,19 @@
         0.00038764065395875593
       ],
       "passed": false,
-      "reason": "safety_stop:[Violation(code='ee_speed', message='right EE speed 0.102 m/s > 0.1', value=0.10208374633560308, arm='right', severity='critical')]",
+      "both_arms_released": false,
+      "reason": "safety_stop:[Violation(code='slip_limit', message='slip 5.10 mm > 5.0 mm', value=0.005098609845115117, arm=None, severity='critical')]",
       "safety_stopped": true,
       "max_force_n": 19.844,
-      "internal_force_n": 37.932,
-      "rel_pose_error_m": 0.00702,
-      "rel_ori_error_deg": 3.393,
-      "max_tilt_deg": 0.048,
-      "slip_m": 0.0,
+      "internal_force_n": 35.98,
+      "rel_pose_error_m": 0.00464,
+      "rel_ori_error_deg": 2.731,
+      "max_tilt_deg": 0.212,
+      "slip_m": 0.0051,
       "sync_error_ms": 0.0,
-      "min_arm_distance_m": 0.0868,
+      "min_arm_distance_m": 0.0883,
       "used_tamp": true,
-      "elapsed_s": 7.41
+      "elapsed_s": 7.98
     },
     {
       "scene_id": "holdout_0064",
@@ -1598,6 +1665,7 @@
         0.0011898301359225738
       ],
       "passed": true,
+      "both_arms_released": false,
       "reason": "",
       "safety_stopped": false,
       "max_force_n": 24.622,
@@ -1605,11 +1673,11 @@
       "rel_pose_error_m": 0.00658,
       "rel_ori_error_deg": 2.188,
       "max_tilt_deg": 0.325,
-      "slip_m": 0.0,
+      "slip_m": 0.00257,
       "sync_error_ms": 0.0,
       "min_arm_distance_m": 0.0871,
       "used_tamp": true,
-      "elapsed_s": 13.34
+      "elapsed_s": 15.91
     },
     {
       "scene_id": "holdout_0065",
@@ -1622,6 +1690,7 @@
         0.004719797956419038
       ],
       "passed": true,
+      "both_arms_released": false,
       "reason": "",
       "safety_stopped": false,
       "max_force_n": 11.97,
@@ -1629,11 +1698,11 @@
       "rel_pose_error_m": 0.00771,
       "rel_ori_error_deg": 2.384,
       "max_tilt_deg": 0.379,
-      "slip_m": 0.0,
+      "slip_m": 0.00281,
       "sync_error_ms": 0.0,
       "min_arm_distance_m": 0.0864,
       "used_tamp": true,
-      "elapsed_s": 13.03
+      "elapsed_s": 15.44
     },
     {
       "scene_id": "holdout_0066",
@@ -1646,6 +1715,7 @@
         -0.0002477320418374082
       ],
       "passed": true,
+      "both_arms_released": false,
       "reason": "",
       "safety_stopped": false,
       "max_force_n": 27.843,
@@ -1653,11 +1723,11 @@
       "rel_pose_error_m": 0.0078,
       "rel_ori_error_deg": 2.365,
       "max_tilt_deg": 0.506,
-      "slip_m": 0.0,
+      "slip_m": 0.00286,
       "sync_error_ms": 0.0,
       "min_arm_distance_m": 0.0866,
       "used_tamp": true,
-      "elapsed_s": 14.08
+      "elapsed_s": 16.02
     },
     {
       "scene_id": "holdout_0067",
@@ -1670,6 +1740,7 @@
         0.0022742629521320147
       ],
       "passed": true,
+      "both_arms_released": false,
       "reason": "",
       "safety_stopped": false,
       "max_force_n": 21.76,
@@ -1677,11 +1748,11 @@
       "rel_pose_error_m": 0.00711,
       "rel_ori_error_deg": 2.12,
       "max_tilt_deg": 0.492,
-      "slip_m": 0.0,
+      "slip_m": 0.00247,
       "sync_error_ms": 0.0,
       "min_arm_distance_m": 0.0868,
       "used_tamp": true,
-      "elapsed_s": 12.72
+      "elapsed_s": 15.0
     },
     {
       "scene_id": "holdout_0068",
@@ -1694,6 +1765,7 @@
         -0.004435160635258384
       ],
       "passed": true,
+      "both_arms_released": false,
       "reason": "",
       "safety_stopped": false,
       "max_force_n": 19.823,
@@ -1701,11 +1773,11 @@
       "rel_pose_error_m": 0.00668,
       "rel_ori_error_deg": 2.177,
       "max_tilt_deg": 0.202,
-      "slip_m": 0.0,
+      "slip_m": 0.00251,
       "sync_error_ms": 0.0,
       "min_arm_distance_m": 0.0866,
       "used_tamp": true,
-      "elapsed_s": 12.64
+      "elapsed_s": 14.62
     },
     {
       "scene_id": "holdout_0069",
@@ -1718,6 +1790,7 @@
         0.0008371269956186237
       ],
       "passed": true,
+      "both_arms_released": false,
       "reason": "",
       "safety_stopped": false,
       "max_force_n": 13.007,
@@ -1725,11 +1798,11 @@
       "rel_pose_error_m": 0.00748,
       "rel_ori_error_deg": 2.296,
       "max_tilt_deg": 0.538,
-      "slip_m": 0.0,
+      "slip_m": 0.00287,
       "sync_error_ms": 0.0,
       "min_arm_distance_m": 0.0867,
       "used_tamp": true,
-      "elapsed_s": 13.27
+      "elapsed_s": 15.28
     },
     {
       "scene_id": "holdout_0070",
@@ -1742,6 +1815,7 @@
         -0.002875831524274397
       ],
       "passed": true,
+      "both_arms_released": false,
       "reason": "",
       "safety_stopped": false,
       "max_force_n": 11.386,
@@ -1749,11 +1823,11 @@
       "rel_pose_error_m": 0.00766,
       "rel_ori_error_deg": 2.333,
       "max_tilt_deg": 1.0,
-      "slip_m": 0.0,
+      "slip_m": 0.0026,
       "sync_error_ms": 0.0,
       "min_arm_distance_m": 0.0871,
       "used_tamp": true,
-      "elapsed_s": 14.24
+      "elapsed_s": 16.2
     },
     {
       "scene_id": "holdout_0071",
@@ -1766,6 +1840,7 @@
         -0.0027399368566634686
       ],
       "passed": true,
+      "both_arms_released": false,
       "reason": "",
       "safety_stopped": false,
       "max_force_n": 15.703,
@@ -1773,11 +1848,11 @@
       "rel_pose_error_m": 0.00758,
       "rel_ori_error_deg": 2.303,
       "max_tilt_deg": 0.485,
-      "slip_m": 0.0,
+      "slip_m": 0.00261,
       "sync_error_ms": 0.0,
       "min_arm_distance_m": 0.0871,
       "used_tamp": true,
-      "elapsed_s": 14.0
+      "elapsed_s": 16.79
     },
     {
       "scene_id": "holdout_0072",
@@ -1790,18 +1865,19 @@
         0.0027890778521141328
       ],
       "passed": false,
-      "reason": "rel_pose_violation:(0.0143m,6.09deg)",
-      "safety_stopped": false,
-      "max_force_n": 14.689,
-      "internal_force_n": 32.71,
-      "rel_pose_error_m": 0.01427,
-      "rel_ori_error_deg": 6.086,
-      "max_tilt_deg": 1.403,
-      "slip_m": 0.0,
+      "both_arms_released": false,
+      "reason": "safety_stop:[Violation(code='slip_limit', message='slip 5.04 mm > 5.0 mm', value=0.005036039064218828, arm=None, severity='critical')]",
+      "safety_stopped": true,
+      "max_force_n": 10.83,
+      "internal_force_n": 35.562,
+      "rel_pose_error_m": 0.01038,
+      "rel_ori_error_deg": 4.136,
+      "max_tilt_deg": 0.897,
+      "slip_m": 0.00504,
       "sync_error_ms": 0.0,
-      "min_arm_distance_m": 0.0833,
+      "min_arm_distance_m": 0.0857,
       "used_tamp": true,
-      "elapsed_s": 15.68
+      "elapsed_s": 15.49
     },
     {
       "scene_id": "holdout_0073",
@@ -1814,6 +1890,7 @@
         -0.002137213441932595
       ],
       "passed": true,
+      "both_arms_released": false,
       "reason": "",
       "safety_stopped": false,
       "max_force_n": 29.592,
@@ -1821,11 +1898,11 @@
       "rel_pose_error_m": 0.00855,
       "rel_ori_error_deg": 2.464,
       "max_tilt_deg": 0.349,
-      "slip_m": 0.0,
+      "slip_m": 0.0032,
       "sync_error_ms": 0.0,
       "min_arm_distance_m": 0.0867,
       "used_tamp": true,
-      "elapsed_s": 13.94
+      "elapsed_s": 16.09
     },
     {
       "scene_id": "holdout_0074",
@@ -1838,6 +1915,7 @@
         0.0017160352921850768
       ],
       "passed": true,
+      "both_arms_released": false,
       "reason": "",
       "safety_stopped": false,
       "max_force_n": 20.596,
@@ -1845,11 +1923,11 @@
       "rel_pose_error_m": 0.00707,
       "rel_ori_error_deg": 2.299,
       "max_tilt_deg": 0.263,
-      "slip_m": 0.0,
+      "slip_m": 0.00264,
       "sync_error_ms": 0.0,
       "min_arm_distance_m": 0.087,
       "used_tamp": true,
-      "elapsed_s": 13.46
+      "elapsed_s": 15.86
     },
     {
       "scene_id": "holdout_0075",
@@ -1862,6 +1940,7 @@
         -0.003283072872031059
       ],
       "passed": true,
+      "both_arms_released": false,
       "reason": "",
       "safety_stopped": false,
       "max_force_n": 20.137,
@@ -1869,11 +1948,11 @@
       "rel_pose_error_m": 0.00791,
       "rel_ori_error_deg": 2.378,
       "max_tilt_deg": 0.323,
-      "slip_m": 0.0,
+      "slip_m": 0.00284,
       "sync_error_ms": 0.0,
       "min_arm_distance_m": 0.087,
       "used_tamp": true,
-      "elapsed_s": 13.38
+      "elapsed_s": 15.62
     },
     {
       "scene_id": "holdout_0076",
@@ -1886,6 +1965,7 @@
         0.004544255172428085
       ],
       "passed": true,
+      "both_arms_released": false,
       "reason": "",
       "safety_stopped": false,
       "max_force_n": 21.285,
@@ -1893,11 +1973,11 @@
       "rel_pose_error_m": 0.00718,
       "rel_ori_error_deg": 2.31,
       "max_tilt_deg": 0.535,
-      "slip_m": 0.0,
+      "slip_m": 0.00262,
       "sync_error_ms": 0.0,
       "min_arm_distance_m": 0.087,
       "used_tamp": true,
-      "elapsed_s": 13.71
+      "elapsed_s": 15.82
     },
     {
       "scene_id": "holdout_0077",
@@ -1910,6 +1990,7 @@
         -0.002175757082394808
       ],
       "passed": true,
+      "both_arms_released": false,
       "reason": "",
       "safety_stopped": false,
       "max_force_n": 17.047,
@@ -1917,11 +1998,11 @@
       "rel_pose_error_m": 0.00748,
       "rel_ori_error_deg": 2.217,
       "max_tilt_deg": 1.104,
-      "slip_m": 0.0,
+      "slip_m": 0.00308,
       "sync_error_ms": 0.0,
       "min_arm_distance_m": 0.0871,
       "used_tamp": true,
-      "elapsed_s": 14.07
+      "elapsed_s": 16.32
     },
     {
       "scene_id": "holdout_0078",
@@ -1934,6 +2015,7 @@
         0.0012011566674491637
       ],
       "passed": true,
+      "both_arms_released": false,
       "reason": "",
       "safety_stopped": false,
       "max_force_n": 20.96,
@@ -1941,11 +2023,11 @@
       "rel_pose_error_m": 0.00765,
       "rel_ori_error_deg": 2.318,
       "max_tilt_deg": 0.253,
-      "slip_m": 0.0,
+      "slip_m": 0.00287,
       "sync_error_ms": 0.0,
       "min_arm_distance_m": 0.0863,
       "used_tamp": true,
-      "elapsed_s": 13.07
+      "elapsed_s": 14.91
     },
     {
       "scene_id": "holdout_0079",
@@ -1958,6 +2040,7 @@
         -0.003083911838757467
       ],
       "passed": true,
+      "both_arms_released": false,
       "reason": "",
       "safety_stopped": false,
       "max_force_n": 20.958,
@@ -1965,11 +2048,11 @@
       "rel_pose_error_m": 0.00758,
       "rel_ori_error_deg": 2.262,
       "max_tilt_deg": 0.338,
-      "slip_m": 0.0,
+      "slip_m": 0.00264,
       "sync_error_ms": 0.0,
       "min_arm_distance_m": 0.0868,
       "used_tamp": true,
-      "elapsed_s": 13.26
+      "elapsed_s": 15.64
     },
     {
       "scene_id": "holdout_0080",
@@ -1982,6 +2065,7 @@
         -0.003864754910661932
       ],
       "passed": true,
+      "both_arms_released": false,
       "reason": "",
       "safety_stopped": false,
       "max_force_n": 14.368,
@@ -1989,11 +2073,11 @@
       "rel_pose_error_m": 0.00738,
       "rel_ori_error_deg": 2.241,
       "max_tilt_deg": 0.385,
-      "slip_m": 0.0,
+      "slip_m": 0.00248,
       "sync_error_ms": 0.0,
       "min_arm_distance_m": 0.0868,
       "used_tamp": true,
-      "elapsed_s": 13.72
+      "elapsed_s": 16.26
     },
     {
       "scene_id": "holdout_0081",
@@ -2006,6 +2090,7 @@
         -0.0007415114905202531
       ],
       "passed": true,
+      "both_arms_released": false,
       "reason": "",
       "safety_stopped": false,
       "max_force_n": 20.787,
@@ -2013,11 +2098,11 @@
       "rel_pose_error_m": 0.0085,
       "rel_ori_error_deg": 2.475,
       "max_tilt_deg": 0.33,
-      "slip_m": 0.0,
+      "slip_m": 0.00297,
       "sync_error_ms": 0.0,
       "min_arm_distance_m": 0.0869,
       "used_tamp": true,
-      "elapsed_s": 14.65
+      "elapsed_s": 16.9
     },
     {
       "scene_id": "holdout_0082",
@@ -2030,6 +2115,7 @@
         -0.004824511176929707
       ],
       "passed": true,
+      "both_arms_released": false,
       "reason": "",
       "safety_stopped": false,
       "max_force_n": 14.512,
@@ -2037,11 +2123,11 @@
       "rel_pose_error_m": 0.00735,
       "rel_ori_error_deg": 2.658,
       "max_tilt_deg": 1.221,
-      "slip_m": 0.0,
+      "slip_m": 0.00447,
       "sync_error_ms": 0.0,
       "min_arm_distance_m": 0.0868,
       "used_tamp": true,
-      "elapsed_s": 14.18
+      "elapsed_s": 16.51
     },
     {
       "scene_id": "holdout_0083",
@@ -2054,6 +2140,7 @@
         -0.0044778318517380575
       ],
       "passed": true,
+      "both_arms_released": false,
       "reason": "",
       "safety_stopped": false,
       "max_force_n": 16.126,
@@ -2061,11 +2148,11 @@
       "rel_pose_error_m": 0.00724,
       "rel_ori_error_deg": 2.316,
       "max_tilt_deg": 0.267,
-      "slip_m": 0.0,
+      "slip_m": 0.00259,
       "sync_error_ms": 0.0,
       "min_arm_distance_m": 0.0861,
       "used_tamp": true,
-      "elapsed_s": 13.69
+      "elapsed_s": 16.49
     },
     {
       "scene_id": "holdout_0084",
@@ -2078,6 +2165,7 @@
         -0.0022651294200534268
       ],
       "passed": true,
+      "both_arms_released": false,
       "reason": "",
       "safety_stopped": false,
       "max_force_n": 18.228,
@@ -2085,11 +2173,11 @@
       "rel_pose_error_m": 0.00777,
       "rel_ori_error_deg": 2.375,
       "max_tilt_deg": 0.306,
-      "slip_m": 0.0,
+      "slip_m": 0.00268,
       "sync_error_ms": 0.0,
       "min_arm_distance_m": 0.0867,
       "used_tamp": true,
-      "elapsed_s": 12.93
+      "elapsed_s": 14.73
     },
     {
       "scene_id": "holdout_0085",
@@ -2102,6 +2190,7 @@
         -0.0023140628974547273
       ],
       "passed": true,
+      "both_arms_released": false,
       "reason": "",
       "safety_stopped": false,
       "max_force_n": 19.634,
@@ -2109,11 +2198,11 @@
       "rel_pose_error_m": 0.00831,
       "rel_ori_error_deg": 2.506,
       "max_tilt_deg": 0.403,
-      "slip_m": 0.0,
+      "slip_m": 0.00296,
       "sync_error_ms": 0.0,
       "min_arm_distance_m": 0.0869,
       "used_tamp": true,
-      "elapsed_s": 13.16
+      "elapsed_s": 15.88
     },
     {
       "scene_id": "holdout_0086",
@@ -2126,6 +2215,7 @@
         0.0025885451662019813
       ],
       "passed": true,
+      "both_arms_released": false,
       "reason": "",
       "safety_stopped": false,
       "max_force_n": 13.794,
@@ -2133,11 +2223,11 @@
       "rel_pose_error_m": 0.00801,
       "rel_ori_error_deg": 2.416,
       "max_tilt_deg": 0.418,
-      "slip_m": 0.0,
+      "slip_m": 0.0027,
       "sync_error_ms": 0.0,
       "min_arm_distance_m": 0.087,
       "used_tamp": true,
-      "elapsed_s": 13.61
+      "elapsed_s": 15.86
     },
     {
       "scene_id": "holdout_0087",
@@ -2150,6 +2240,7 @@
         0.0024918121829806935
       ],
       "passed": true,
+      "both_arms_released": false,
       "reason": "",
       "safety_stopped": false,
       "max_force_n": 16.381,
@@ -2157,11 +2248,11 @@
       "rel_pose_error_m": 0.00727,
       "rel_ori_error_deg": 2.154,
       "max_tilt_deg": 0.357,
-      "slip_m": 0.0,
+      "slip_m": 0.0026,
       "sync_error_ms": 0.0,
       "min_arm_distance_m": 0.0871,
       "used_tamp": true,
-      "elapsed_s": 13.81
+      "elapsed_s": 16.45
     },
     {
       "scene_id": "holdout_0088",
@@ -2174,6 +2265,7 @@
         0.002194875186107531
       ],
       "passed": true,
+      "both_arms_released": false,
       "reason": "",
       "safety_stopped": false,
       "max_force_n": 18.2,
@@ -2181,11 +2273,11 @@
       "rel_pose_error_m": 0.00765,
       "rel_ori_error_deg": 2.161,
       "max_tilt_deg": 0.498,
-      "slip_m": 0.0,
+      "slip_m": 0.00247,
       "sync_error_ms": 0.0,
       "min_arm_distance_m": 0.0869,
       "used_tamp": true,
-      "elapsed_s": 14.27
+      "elapsed_s": 17.19
     },
     {
       "scene_id": "holdout_0089",
@@ -2198,6 +2290,7 @@
         0.0008922884640662973
       ],
       "passed": true,
+      "both_arms_released": false,
       "reason": "",
       "safety_stopped": false,
       "max_force_n": 24.464,
@@ -2205,11 +2298,11 @@
       "rel_pose_error_m": 0.0076,
       "rel_ori_error_deg": 2.26,
       "max_tilt_deg": 0.362,
-      "slip_m": 0.0,
+      "slip_m": 0.00265,
       "sync_error_ms": 0.0,
       "min_arm_distance_m": 0.0871,
       "used_tamp": true,
-      "elapsed_s": 13.43
+      "elapsed_s": 16.19
     },
     {
       "scene_id": "holdout_0090",
@@ -2222,6 +2315,7 @@
         0.0032342320910056397
       ],
       "passed": true,
+      "both_arms_released": false,
       "reason": "",
       "safety_stopped": false,
       "max_force_n": 23.039,
@@ -2229,11 +2323,11 @@
       "rel_pose_error_m": 0.00811,
       "rel_ori_error_deg": 2.331,
       "max_tilt_deg": 0.511,
-      "slip_m": 0.0,
+      "slip_m": 0.00294,
       "sync_error_ms": 0.0,
       "min_arm_distance_m": 0.0864,
       "used_tamp": true,
-      "elapsed_s": 14.33
+      "elapsed_s": 17.43
     },
     {
       "scene_id": "holdout_0091",
@@ -2246,6 +2340,7 @@
         0.001603395083254207
       ],
       "passed": true,
+      "both_arms_released": false,
       "reason": "",
       "safety_stopped": false,
       "max_force_n": 21.878,
@@ -2253,11 +2348,11 @@
       "rel_pose_error_m": 0.00937,
       "rel_ori_error_deg": 2.848,
       "max_tilt_deg": 0.507,
-      "slip_m": 0.0,
+      "slip_m": 0.00334,
       "sync_error_ms": 0.0,
       "min_arm_distance_m": 0.0864,
       "used_tamp": true,
-      "elapsed_s": 15.14
+      "elapsed_s": 17.67
     },
     {
       "scene_id": "holdout_0092",
@@ -2270,6 +2365,7 @@
         0.002295383890937008
       ],
       "passed": true,
+      "both_arms_released": false,
       "reason": "",
       "safety_stopped": false,
       "max_force_n": 14.005,
@@ -2277,11 +2373,11 @@
       "rel_pose_error_m": 0.00749,
       "rel_ori_error_deg": 2.301,
       "max_tilt_deg": 0.48,
-      "slip_m": 0.0,
+      "slip_m": 0.00254,
       "sync_error_ms": 0.0,
       "min_arm_distance_m": 0.0871,
       "used_tamp": true,
-      "elapsed_s": 14.09
+      "elapsed_s": 17.21
     },
     {
       "scene_id": "holdout_0093",
@@ -2294,6 +2390,7 @@
         -0.0020536253606822565
       ],
       "passed": true,
+      "both_arms_released": false,
       "reason": "",
       "safety_stopped": false,
       "max_force_n": 12.761,
@@ -2301,11 +2398,11 @@
       "rel_pose_error_m": 0.00732,
       "rel_ori_error_deg": 2.252,
       "max_tilt_deg": 0.5,
-      "slip_m": 0.0,
+      "slip_m": 0.00292,
       "sync_error_ms": 0.0,
       "min_arm_distance_m": 0.0871,
       "used_tamp": true,
-      "elapsed_s": 13.77
+      "elapsed_s": 16.01
     },
     {
       "scene_id": "holdout_0094",
@@ -2318,6 +2415,7 @@
         0.002212497331875391
       ],
       "passed": true,
+      "both_arms_released": false,
       "reason": "",
       "safety_stopped": false,
       "max_force_n": 15.389,
@@ -2325,11 +2423,11 @@
       "rel_pose_error_m": 0.00756,
       "rel_ori_error_deg": 2.317,
       "max_tilt_deg": 0.491,
-      "slip_m": 0.0,
+      "slip_m": 0.0026,
       "sync_error_ms": 0.0,
       "min_arm_distance_m": 0.087,
       "used_tamp": true,
-      "elapsed_s": 13.59
+      "elapsed_s": 16.41
     },
     {
       "scene_id": "holdout_0095",
@@ -2342,6 +2440,7 @@
         -0.0009611060706909503
       ],
       "passed": true,
+      "both_arms_released": false,
       "reason": "",
       "safety_stopped": false,
       "max_force_n": 25.574,
@@ -2349,11 +2448,11 @@
       "rel_pose_error_m": 0.0073,
       "rel_ori_error_deg": 2.248,
       "max_tilt_deg": 0.351,
-      "slip_m": 0.0,
+      "slip_m": 0.00263,
       "sync_error_ms": 0.0,
       "min_arm_distance_m": 0.0871,
       "used_tamp": true,
-      "elapsed_s": 13.14
+      "elapsed_s": 15.25
     },
     {
       "scene_id": "holdout_0096",
@@ -2366,6 +2465,7 @@
         0.0009558964334027784
       ],
       "passed": true,
+      "both_arms_released": false,
       "reason": "",
       "safety_stopped": false,
       "max_force_n": 23.061,
@@ -2373,11 +2473,11 @@
       "rel_pose_error_m": 0.00738,
       "rel_ori_error_deg": 2.228,
       "max_tilt_deg": 0.199,
-      "slip_m": 0.0,
+      "slip_m": 0.00259,
       "sync_error_ms": 0.0,
       "min_arm_distance_m": 0.0871,
       "used_tamp": true,
-      "elapsed_s": 14.04
+      "elapsed_s": 16.2
     },
     {
       "scene_id": "holdout_0097",
@@ -2390,6 +2490,7 @@
         -0.0014651850541147295
       ],
       "passed": true,
+      "both_arms_released": false,
       "reason": "",
       "safety_stopped": false,
       "max_force_n": 13.427,
@@ -2397,11 +2498,11 @@
       "rel_pose_error_m": 0.0074,
       "rel_ori_error_deg": 2.263,
       "max_tilt_deg": 0.478,
-      "slip_m": 0.0,
+      "slip_m": 0.00282,
       "sync_error_ms": 0.0,
       "min_arm_distance_m": 0.0868,
       "used_tamp": true,
-      "elapsed_s": 13.84
+      "elapsed_s": 15.23
     },
     {
       "scene_id": "holdout_0098",
@@ -2414,6 +2515,7 @@
         -0.0035589985646588686
       ],
       "passed": false,
+      "both_arms_released": false,
       "reason": "execution_failure:trajectory_incomplete:q_err=0.086,dur=8.15s,timeout=8.00s",
       "safety_stopped": false,
       "max_force_n": 3.257,
@@ -2425,7 +2527,7 @@
       "sync_error_ms": 0.0,
       "min_arm_distance_m": 0.2,
       "used_tamp": true,
-      "elapsed_s": 5.46
+      "elapsed_s": 6.51
     },
     {
       "scene_id": "holdout_0099",
@@ -2438,18 +2540,19 @@
         0.004292517663117686
       ],
       "passed": false,
-      "reason": "safety_stop:[Violation(code='ee_speed', message='right EE speed 0.103 m/s > 0.1', value=0.10344478267648685, arm='right', severity='critical')]",
+      "both_arms_released": false,
+      "reason": "safety_stop:[Violation(code='slip_limit', message='slip 5.02 mm > 5.0 mm', value=0.0050203121678710685, arm=None, severity='critical')]",
       "safety_stopped": true,
       "max_force_n": 15.322,
-      "internal_force_n": 37.359,
-      "rel_pose_error_m": 0.00814,
-      "rel_ori_error_deg": 3.032,
-      "max_tilt_deg": 0.323,
-      "slip_m": 0.0,
+      "internal_force_n": 36.272,
+      "rel_pose_error_m": 0.00505,
+      "rel_ori_error_deg": 2.739,
+      "max_tilt_deg": 0.173,
+      "slip_m": 0.00502,
       "sync_error_ms": 0.0,
-      "min_arm_distance_m": 0.0871,
+      "min_arm_distance_m": 0.088,
       "used_tamp": true,
-      "elapsed_s": 7.32
+      "elapsed_s": 7.62
     }
   ]
 }

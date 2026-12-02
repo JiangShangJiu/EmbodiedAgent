@@ -21,6 +21,9 @@ import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "src"))
+
+from embodied_agent.agent.isolation import wrap_isolated_command  # noqa: E402
 
 
 def _find_summary(run_dir: Path) -> dict | None:
@@ -52,6 +55,12 @@ def main() -> int:
     parser.add_argument("--timeout-per-run", type=int, default=1800)
     parser.add_argument("--out-dir", default=str(ROOT / "artifacts" / "m6_batch"))
     parser.add_argument("--resume", action="store_true", help="skip run_NN dirs with a summary")
+    parser.add_argument(
+        "--isolate-oracle",
+        action=argparse.BooleanOptionalAction,
+        default=True,
+        help="run each worker in an OS mount-namespace hiding oracle_skills and holdout",
+    )
     args = parser.parse_args()
 
     out_dir = Path(args.out_dir)
@@ -89,19 +98,23 @@ def main() -> int:
             run_dir = out_dir / f"run_{i:02d}"
             run_dir.mkdir(parents=True, exist_ok=True)
             log_path = run_dir / "run.log"
-            cmd = base_cmd + ["--seed", str(args.seed_base + i), "--out-dir", str(run_dir)]
+            raw_cmd = base_cmd + ["--seed", str(args.seed_base + i), "--out-dir", str(run_dir)]
+            if args.isolate_oracle:
+                cmd, child_env, mech = wrap_isolated_command(raw_cmd)
+            else:
+                cmd, child_env, mech = raw_cmd, os.environ.copy(), "disabled"
             log = log_path.open("w", encoding="utf-8")
             proc = subprocess.Popen(
                 cmd,
                 cwd=ROOT,
                 stdout=log,
                 stderr=subprocess.STDOUT,
-                env=os.environ.copy(),
+                env=child_env,
             )
             running.append(
                 {"i": i, "proc": proc, "run_dir": run_dir, "log": log, "start": time.time()}
             )
-            print(f"[{i:02d}] started pid={proc.pid}")
+            print(f"[{i:02d}] started pid={proc.pid} isolation={mech}")
 
         time.sleep(2)
         for entry in list(running):

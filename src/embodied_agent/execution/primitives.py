@@ -33,7 +33,7 @@ from ..planning.motion.dual_arm_ik import (
 )
 from ..planning.motion.dual_arm_motion import ArmTrajectory, plan_single_arm_rrt
 from ..safety.monitor import SafetyMonitor, SafetyState, SafetyStatus
-from ..world_model.predicates import WorldModel, _q_normalize, _q_rotate, relative_pose
+from ..world_model.predicates import WorldModel, _q_conj, _q_normalize, _q_rotate, relative_pose
 
 StepCallback = Callable[[DualPandaEnv, dict[str, Any]], None]
 
@@ -121,6 +121,7 @@ class PrimitiveRunner:
         object_name: str | None = None,
         rel_target: Pose | None = None,
         ref_grasp_rel_l: np.ndarray | None = None,
+        ref_grasp_rel_r: np.ndarray | None = None,
     ) -> dict[str, Any]:
         contacts = self.env.contacts()
         max_f = 0.0
@@ -150,8 +151,11 @@ class PrimitiveRunner:
             mujoco.mju_quat2Mat(R, opose.quaternion)
             tilt_deg = float(np.degrees(np.arccos(np.clip(R.reshape(3, 3)[2, 2], -1.0, 1.0))))
             if ref_grasp_rel_l is not None:
-                cur_diff = self.env.ee_pose("left").position - opose.position
-                slip_m = float(np.linalg.norm(cur_diff - ref_grasp_rel_l))
+                cur_diff_l = _q_rotate(_q_conj(opose.quaternion), self.env.ee_pose("left").position - opose.position)
+                slip_m = max(slip_m, float(np.linalg.norm(cur_diff_l - ref_grasp_rel_l)))
+            if ref_grasp_rel_r is not None:
+                cur_diff_r = _q_rotate(_q_conj(opose.quaternion), self.env.ee_pose("right").position - opose.position)
+                slip_m = max(slip_m, float(np.linalg.norm(cur_diff_r - ref_grasp_rel_r)))
 
         return {
             "max_force_n": max_f,
@@ -673,21 +677,19 @@ class PrimitiveRunner:
         total_steps = min(int(math.ceil(timeout_s / self.dt)), int(math.ceil((dur + ramp_s + 0.5) / self.dt)))
         t_warp = 0.0
 
-        if use_internal_force_control:
-            self.cart_ctrl["left"].kp_trans[:] = np.array([150.0, 900.0, 900.0])
-            self.cart_ctrl["right"].kp_trans[:] = np.array([150.0, 900.0, 900.0])
-            self.cart_ctrl["left"].kd_trans[:] = np.array([45.0, 54.0, 54.0])
-            self.cart_ctrl["right"].kd_trans[:] = np.array([45.0, 54.0, 54.0])
-        else:
-            self.cart_ctrl["left"].kp_trans[:] = np.array([600.0, 900.0, 900.0])
-            self.cart_ctrl["right"].kp_trans[:] = np.array([600.0, 900.0, 900.0])
-            self.cart_ctrl["left"].kd_trans[:] = 2.0 * np.sqrt(self.cart_ctrl["left"].kp_trans) * 0.9
-            self.cart_ctrl["right"].kd_trans[:] = 2.0 * np.sqrt(self.cart_ctrl["right"].kp_trans) * 0.9
+        # Keep X-axis stiffness continuous with Cohold's seated compliance so
+        # toggling internal-force control does not inject a step impulse at k=0.
+        self.cart_ctrl["left"].kp_trans[:] = np.array([150.0, 900.0, 900.0])
+        self.cart_ctrl["right"].kp_trans[:] = np.array([150.0, 900.0, 900.0])
+        self.cart_ctrl["left"].kd_trans[:] = np.array([45.0, 54.0, 54.0])
+        self.cart_ctrl["right"].kd_trans[:] = np.array([45.0, 54.0, 54.0])
 
         rel_actual_start = relative_pose(self.env.ee_pose("left"), self.env.ee_pose("right"))
         if rel_pose is None or float(np.linalg.norm(rel_pose.position - rel_actual_start.position)) > 0.015:
             rel_pose = rel_actual_start
-        ref_grasp_rel_l = self.env.ee_pose("left").position - self.env.object_pose(object_name).position
+        tp0 = self.env.object_pose(object_name)
+        ref_grasp_rel_l = _q_rotate(_q_conj(tp0.quaternion), self.env.ee_pose("left").position - tp0.position)
+        ref_grasp_rel_r = _q_rotate(_q_conj(tp0.quaternion), self.env.ee_pose("right").position - tp0.position)
 
         # Track smooth trajectory deltas from actual seated grasp poses so Stage-2
         # finger-stop offset never triggers a snap velocity or unseats the fingers.
@@ -794,7 +796,8 @@ class PrimitiveRunner:
                 f_int_i = float(np.clip(f_int_i + err_f * self.dt * 1.5, -20.0, 20.0))
                 f_cmd = float(np.clip(internal_force_n + f_int_i, 0.0, 45.0))
             else:
-                f_cmd = 0.0
+                # Smoothly release squeeze feedforward over ramp_s so k=0 has no step jump
+                f_cmd = float(internal_force_n * max(0.0, 1.0 - (k + 1) * self.dt / ramp_s))
 
             u = rp_tgt - lp_tgt
             u = u / max(float(np.linalg.norm(u)), 1e-6)
@@ -814,16 +817,17 @@ class PrimitiveRunner:
                 w_rel_vec = 450.0 * e_rel_perp
                 w_l_eff = w_l + np.concatenate([w_rel_vec, np.zeros(3)])
                 w_r_eff = w_r - np.concatenate([w_rel_vec, np.zeros(3)])
-                tau_l = self.cart_ctrl["left"].compute_torque(
-                    self.env.model, self.env.data, lp_tgt, lq_tgt, vel_des=vl_tgt, wrench_ff=w_l_eff, q_null=ql_ref
-                )
-                tau_r = self.cart_ctrl["right"].compute_torque(
-                    self.env.model, self.env.data, rp_tgt, rq_tgt, vel_des=vr_tgt, wrench_ff=w_r_eff, q_null=qr_ref
-                )
             else:
-                # Independent joint impedance without relative coordination (ablation baseline)
-                tau_l = self.joint_ctrl["left"].compute_torque(self.env.model, self.env.data, ql_ref)
-                tau_r = self.joint_ctrl["right"].compute_torque(self.env.model, self.env.data, qr_ref)
+                # Same Cartesian impedance law without relative-pose coupling wrench
+                w_l_eff = w_l
+                w_r_eff = w_r
+
+            tau_l = self.cart_ctrl["left"].compute_torque(
+                self.env.model, self.env.data, lp_tgt, lq_tgt, vel_des=vl_tgt, wrench_ff=w_l_eff, q_null=ql_ref
+            )
+            tau_r = self.cart_ctrl["right"].compute_torque(
+                self.env.model, self.env.data, rp_tgt, rq_tgt, vel_des=vr_tgt, wrench_ff=w_r_eff, q_null=qr_ref
+            )
 
             self.env.data.ctrl[:] = self._assemble_ctrl(tau_left=tau_l, tau_right=tau_r)
             mujoco.mj_step2(self.env.model, self.env.data)
@@ -834,12 +838,17 @@ class PrimitiveRunner:
             self._q_hold["right"] = arm_q_from_data(self.env.model, self.env.data, "right")
 
             if k % 5 == 0 or k == total_steps - 1:
-                m = self._collect_contact_metrics(object_name, rel_target=rel_pose, ref_grasp_rel_l=ref_grasp_rel_l)
+                m = self._collect_contact_metrics(
+                    object_name,
+                    rel_target=rel_pose,
+                    ref_grasp_rel_l=ref_grasp_rel_l,
+                    ref_grasp_rel_r=ref_grasp_rel_r,
+                )
                 max_rel_m = max(max_rel_m, m["rel_pose_error_m"])
                 max_rel_deg = max(max_rel_deg, m["rel_ori_error_deg"])
                 max_tilt = max(max_tilt, m["max_tilt_deg"])
                 max_slip = max(max_slip, m["slip_m"])
-                st = self.monitor.check(self.env, contact_phase=True, slip_m=0.0, check_distance=(k % 15 == 0))
+                st = self.monitor.check(self.env, contact_phase=True, slip_m=m["slip_m"], check_distance=(k % 15 == 0))
                 max_f = max(max_f, st.max_force_n)
                 if self.step_callback is not None and k % 15 == 0:
                     self.step_callback(
@@ -850,18 +859,28 @@ class PrimitiveRunner:
                             "tilt_deg": m["max_tilt_deg"],
                             "rel_err_m": m["rel_pose_error_m"],
                             "rel_err_deg": m["rel_ori_error_deg"],
+                            "slip_m": m["slip_m"],
                             "sync_ms": 0.0,
                         },
                     )
                 if not st.ok:
+                    m_fail = dict(m)
+                    m_fail["max_force_n"] = max(m_fail["max_force_n"], max_f)
+                    m_fail["slip_m"] = max_slip
                     self.monitor.execute_coordinated_stop(self.env)
-                    return self._result("safety_stop", "BimanualMove", ("left", "right"), metrics=m, safety_status=st, message=str(st.violations))
+                    return self._result("safety_stop", "BimanualMove", ("left", "right"), metrics=m_fail, safety_status=st, message=str(st.violations))
 
-        metrics = self._collect_contact_metrics(object_name, rel_target=rel_pose, ref_grasp_rel_l=ref_grasp_rel_l)
+        metrics = self._collect_contact_metrics(
+            object_name,
+            rel_target=rel_pose,
+            ref_grasp_rel_l=ref_grasp_rel_l,
+            ref_grasp_rel_r=ref_grasp_rel_r,
+        )
         metrics["max_force_n"] = max(metrics["max_force_n"], max_f)
         metrics["rel_pose_error_m"] = max_rel_m
         metrics["rel_ori_error_deg"] = max_rel_deg
         metrics["max_tilt_deg"] = max_tilt
+        metrics["slip_m"] = max_slip
         metrics["internal_force_n"] = f_lpf
         return self._result("success", "BimanualMove", ("left", "right"), metrics=metrics, sync_error_ms=0.0)
 

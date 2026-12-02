@@ -1,0 +1,13 @@
+{
+  "dataset": "embodied_agent_ablation_set",
+  "version": 1,
+  "n": 60,
+  "root_seed": 20261201,
+  "stream": "ablation",
+  "scene_config": "configs/scene_t1_tray.yaml",
+  "scene_config_sha256": "a8179f1808b97c98e50763376954f397af62709e041ec5073d0b1948f10850c0",
+  "sha256_jsonl": "65bad9061b1cddcc49b515dbc9333877af586a29ed16851fb5b518e38f2640f1",
+  "created_at": "2026-12-01T23:04:00+0800",
+  "python": "3.11.7",
+  "mujoco": "3.4.0"
+}

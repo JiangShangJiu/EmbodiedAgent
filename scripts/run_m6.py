@@ -33,6 +33,7 @@ from embodied_agent.agent import (  # noqa: E402
     TASK_MESSAGE,
     build_system_prompt,
 )
+from embodied_agent.agent.isolation import ISOLATED_ENV_VAR  # noqa: E402
 from embodied_agent.config import GlobalLimits, SceneConfig  # noqa: E402
 from embodied_agent.environment.dual_panda import DualPandaConfig, DualPandaEnv  # noqa: E402
 from embodied_agent.skills.compiler import StaticCompiler  # noqa: E402
@@ -74,6 +75,7 @@ def _build_tools(args: argparse.Namespace, run_dir: Path) -> AgentTools:
         n_feedback=args.n_feedback,
         max_confirmation=args.max_confirmation,
         default_levels=args.validation_levels,
+        seed=args.seed,
     )
 
 
@@ -136,7 +138,18 @@ def main() -> int:
         help="allow registering with fewer than the full L0–L3 levels (pilot only)",
     )
     parser.add_argument("--out-dir", default=str(ROOT / "artifacts" / "m6_runs"))
+    parser.add_argument(
+        "--isolate-oracle",
+        action=argparse.BooleanOptionalAction,
+        default=True,
+        help="enforce process/FS Oracle isolation during M6 runs",
+    )
     args = parser.parse_args()
+
+    if args.isolate_oracle:
+        import os
+
+        os.environ[ISOLATED_ENV_VAR] = "1"
 
     if args.mock:
         # The scripted harness uses the fixture skill and L0-only validation;

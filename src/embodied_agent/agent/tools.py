@@ -28,10 +28,11 @@ from ..skills.registry import RegistryError, SkillRegistry
 from ..skills.schema import SkillSpec
 from ..validation.l1_geometry import validate_l1_geometry
 from ..validation.l25_semantic import validate_l25_semantic
-from ..validation.l2_rollout import validate_l2_rollout
+from ..validation.l2_rollout import ScenePerturbation, validate_l2_rollout
 from ..validation.l3_distribution import validate_l3_distribution
 from ..world_model.predicates import WorldModel
 from .diagnosis import classify_failure
+from .isolation import assert_agent_path_safe
 
 FULL_LEVELS: tuple[str, ...] = ("L0", "L1", "L2", "L2.5", "L3-feedback", "L3-confirmation")
 _LEVEL_ALIASES = {
@@ -110,7 +111,9 @@ class AgentTools:
         n_feedback: int = 10,
         max_confirmation: int = 100,
         default_levels: Any = ("L0",),
+        seed: int = 42,
     ):
+        assert_agent_path_safe(registry.root)
         self.env = env
         self.wm = wm
         self.limits = limits
@@ -125,6 +128,7 @@ class AgentTools:
         self.n_feedback = int(n_feedback)
         self.max_confirmation = int(max_confirmation)
         self.default_levels = tuple(_normalize_levels(default_levels))
+        self.seed = int(seed)
         self.last_plan: list[SymbolicPlanStep] = []
         self.last_problem: Any | None = None
         self.last_failure: dict[str, Any] | None = None
@@ -236,7 +240,7 @@ class AgentTools:
         stream_map = build_default_stream_map(
             self.wm,
             tracker=tracker,
-            seed=0,
+            seed=self.seed,
             extra_skill_streams=[s for c in extras for s in c.streams],
         )
         result = solve_tamp(problem, stream_map, tracker=tracker, max_time=float(max_time))
@@ -306,6 +310,8 @@ class AgentTools:
     def generate_skill(self, yaml_text: str) -> dict[str, Any]:
         if not isinstance(yaml_text, str) or not yaml_text.strip():
             return {"ok": False, "stage": "load", "error": "empty YAML"}
+        if "benchmarks/oracle_skills" in yaml_text or "oracle_skills/" in yaml_text:
+            return {"ok": False, "stage": "isolation", "error": "oracle path references are forbidden"}
         try:
             skill = load_skill_text(yaml_text)
         except SkillLoadError as exc:
@@ -385,19 +391,22 @@ class AgentTools:
             if level == "L1":
                 res = validate_l1_geometry(
                     skill, self.env, self.wm, self.limits, self.scene,
-                    start_pose=start, goal_pose=goal,
+                    start_pose=start, goal_pose=goal, seed=self.seed,
                 )
                 results["L1"] = _jsonable(asdict(res))
                 return bool(res.passed)
             if level == "L2":
                 res = validate_l2_rollout(
                     compiled, self.config, self.limits, self.scene,
+                    perturbation=ScenePerturbation(seed=self.seed),
                     use_tamp=True, check_end_in_region=True,
                 )
                 results["L2"] = _jsonable(asdict(res))
                 return bool(res.passed)
             if level == "L2.5":
-                res = validate_l25_semantic(compiled, self.config, self.limits, self.scene)
+                res = validate_l25_semantic(
+                    compiled, self.config, self.limits, self.scene, seed=self.seed
+                )
                 results["L2.5"] = _jsonable(asdict(res))
                 return bool(res.passed)
             if level == "L3-feedback":
@@ -405,6 +414,7 @@ class AgentTools:
                     compiled, self.config, self.limits, self.scene,
                     mode="feedback",
                     n_feedback=int(n_feedback if n_feedback is not None else self.n_feedback),
+                    seed=self.seed,
                     target_object=self.target_object,
                     use_tamp=False,
                 )
@@ -416,6 +426,7 @@ class AgentTools:
                     mode="confirmation",
                     max_confirmation=self.max_confirmation,
                     use_sprt=True,
+                    seed=self.seed,
                     target_object=self.target_object,
                     use_tamp=False,
                 )

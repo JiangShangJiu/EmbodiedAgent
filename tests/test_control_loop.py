@@ -84,6 +84,7 @@ def test_scripted_bimanual_carry_meets_m3_criteria(
     assert rm.max_tilt_deg < 5.0
     assert rm.rel_pose_error_m <= 0.010
     assert rm.rel_ori_error_deg <= 5.0
+    assert 0.0 < rm.slip_m <= 0.005
     assert 30.0 <= rm.internal_force_n <= 45.0
 
     rr = runner.release(("left", "right"))

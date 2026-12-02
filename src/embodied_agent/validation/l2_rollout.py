@@ -5,7 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 import math
 import time
-from typing import Any
+from typing import Any, Callable
 
 import mujoco
 import numpy as np
@@ -329,6 +329,7 @@ def validate_l2_rollout(
     check_end_in_region: bool = False,
     use_internal_force_control: bool = True,
     use_rel_constraint: bool = True,
+    step_callback: Callable[[DualPandaEnv, dict[str, Any]], None] | None = None,
 ) -> L2Result:
     """Execute compiled skill on an isolated MuJoCo env and verify physical limits & contacts."""
     t0 = time.perf_counter()
@@ -357,6 +358,8 @@ def validate_l2_rollout(
             max_step_force = max(max_step_force, float(np.linalg.norm(c.force[:3])))
         if "f_int" in info:
             if_samples.append(float(info["f_int"]))
+        if step_callback is not None:
+            step_callback(e, info)
 
     runner.step_callback = _obs_cb
 
@@ -451,6 +454,7 @@ def validate_l2_rollout(
             rel_pose_error_m=float(exec_res.coordination.get("rel_pose_error_m", 0.0)),
             rel_ori_error_deg=float(exec_res.coordination.get("rel_ori_error_deg", 0.0)),
             max_tilt_deg=float(exec_res.coordination.get("max_tilt_deg", 0.0)),
+            slip_m=float(exec_res.coordination.get("slip_m", 0.0)),
             min_arm_distance_m=min_arm_dist,
             safety_stopped=(f_type == "safety_stop" or monitor.safety_stop_count > 0),
             used_tamp=used_tamp,
@@ -459,6 +463,7 @@ def validate_l2_rollout(
         )
 
     coord = exec_res.coordination
+    slip_val = float(coord.get("slip_m", 0.0))
     max_f = max(max_step_force, max((s.get("max_force_n", 0.0) for s in exec_res.per_step), default=0.0))
     obj_lim = float(limits.object_contact_force_limits_n.get(target_obj, limits.max_contact_force_n))
     max_allowed_f = min(float(compiled.skill.validation.physical.max_force_n), obj_lim)
@@ -468,6 +473,10 @@ def validate_l2_rollout(
             reason=f"force_limit_exceeded:{max_f:.2f}>{max_allowed_f:.2f}",
             max_force_n=max_f,
             internal_force_n=float(coord.get("internal_force_n", 0.0)),
+            rel_pose_error_m=float(coord.get("rel_pose_error_m", 0.0)),
+            rel_ori_error_deg=float(coord.get("rel_ori_error_deg", 0.0)),
+            max_tilt_deg=float(coord.get("max_tilt_deg", 0.0)),
+            slip_m=slip_val,
             min_arm_distance_m=min_arm_dist,
             used_tamp=used_tamp,
             elapsed_s=time.perf_counter() - t0,
@@ -485,6 +494,10 @@ def validate_l2_rollout(
                 reason=f"internal_force_out_of_band:{measured_if:.2f} vs [{lo_i},{hi_i}]",
                 max_force_n=max_f,
                 internal_force_n=measured_if,
+                rel_pose_error_m=float(coord.get("rel_pose_error_m", 0.0)),
+                rel_ori_error_deg=float(coord.get("rel_ori_error_deg", 0.0)),
+                max_tilt_deg=float(coord.get("max_tilt_deg", 0.0)),
+                slip_m=slip_val,
                 min_arm_distance_m=min_arm_dist,
                 used_tamp=used_tamp,
                 elapsed_s=time.perf_counter() - t0,
@@ -504,6 +517,7 @@ def validate_l2_rollout(
                 rel_pose_error_m=rel_m,
                 rel_ori_error_deg=rel_deg,
                 max_tilt_deg=tilt_deg,
+                slip_m=slip_val,
                 min_arm_distance_m=min_arm_dist,
                 used_tamp=used_tamp,
                 elapsed_s=time.perf_counter() - t0,
@@ -514,7 +528,11 @@ def validate_l2_rollout(
                 False,
                 reason=f"tilt_exceeded:{tilt_deg:.2f}deg",
                 max_force_n=max_f,
+                internal_force_n=float(np.mean(if_samples)) if if_samples else float(coord.get("internal_force_n", 0.0)),
+                rel_pose_error_m=rel_m,
+                rel_ori_error_deg=rel_deg,
                 max_tilt_deg=tilt_deg,
+                slip_m=slip_val,
                 min_arm_distance_m=min_arm_dist,
                 used_tamp=used_tamp,
                 elapsed_s=time.perf_counter() - t0,
@@ -531,6 +549,11 @@ def validate_l2_rollout(
             False,
             reason=f"disallowed_contacts:{disallowed[:3]}",
             max_force_n=max_f,
+            internal_force_n=float(np.mean(if_samples)) if if_samples else float(coord.get("internal_force_n", 0.0)),
+            rel_pose_error_m=float(coord.get("rel_pose_error_m", 0.0)),
+            rel_ori_error_deg=float(coord.get("rel_ori_error_deg", 0.0)),
+            max_tilt_deg=float(coord.get("max_tilt_deg", 0.0)),
+            slip_m=slip_val,
             min_arm_distance_m=min_arm_dist,
             disallowed_contacts=disallowed,
             used_tamp=used_tamp,
@@ -547,6 +570,7 @@ def validate_l2_rollout(
             rel_pose_error_m=float(coord.get("rel_pose_error_m", 0.0)),
             rel_ori_error_deg=float(coord.get("rel_ori_error_deg", 0.0)),
             max_tilt_deg=float(coord.get("max_tilt_deg", 0.0)),
+            slip_m=slip_val,
             min_arm_distance_m=min_arm_dist,
             used_tamp=used_tamp,
             elapsed_s=time.perf_counter() - t0,
@@ -560,6 +584,7 @@ def validate_l2_rollout(
         rel_pose_error_m=float(coord.get("rel_pose_error_m", 0.0)),
         rel_ori_error_deg=float(coord.get("rel_ori_error_deg", 0.0)),
         max_tilt_deg=float(coord.get("max_tilt_deg", 0.0)),
+        slip_m=slip_val,
         min_arm_distance_m=min_arm_dist,
         safety_stopped=(monitor.safety_stop_count > 0),
         used_tamp=used_tamp,

@@ -1,0 +1,100 @@
+{
+  "generated_at": "2026-12-02T22:22:39+0800",
+  "git": {
+    "repo_commit": "6de82a839a3cace9b68fae6a51976e1b200b3217",
+    "repo_branch": "main",
+    "pddlstream_commit": "2c7d6f514b07ed018e18710192aa0f91c2e70ee2",
+    "fast_downward_sha256": "94181241743188db6880763f3f6c8243e35e22b36fe6c4eeda0195af7f230da1"
+  },
+  "runtime": {
+    "python": "3.11.7",
+    "platform": "Linux-6.8.0-149-generic-x86_64-with-glibc2.35",
+    "machine": "x86_64",
+    "cpu_count": 32,
+    "packages": {
+      "mujoco": "3.4.0",
+      "numpy": "1.26.4",
+      "scipy": "1.11.4",
+      "pydantic": "2.13.4",
+      "pyyaml": "6.0.1",
+      "pytest": "7.4.0"
+    },
+    "container_or_isolation": {
+      "bwrap_version": "bubblewrap 0.6.1",
+      "docker_digest": "host-native (no container)"
+    }
+  },
+  "assets": {
+    "panda_xml_path": "/home/xiaomeng/mujoco/mujoco_menagerie/franka_emika_panda/panda.xml",
+    "panda_xml_sha256": "96ad67da03710f17f798c9478fd9e9efdf24a3bf8359f05e456dd9fb158ea273",
+    "file_sha256": {
+      "pyproject.toml": "23d9f8b81c1a223a98dc11d18e4745cee31bc829a4a0406f2bd3bc6436438674",
+      "configs/global_limits.yaml": "463435a06a7ea339c36345851dae2e0c7160beed470bc9b184c08b138dfdf345",
+      "configs/platform_dual_panda.yaml": "356d269340b4cd7fae49a33f834fb4ac6815dfb55eab44ca0470c7124df8db01",
+      "configs/platform_t2_handover.yaml": "6e1d35497535b9b11488129838dbb5cf7f97278cbe247e6034d78bdd8e899c0a",
+      "configs/scene_t1_tray.yaml": "a8179f1808b97c98e50763376954f397af62709e041ec5073d0b1948f10850c0",
+      "configs/scene_t2_handover.yaml": "0effa0fdc6125d96f8b0ccfef55cb88f57157d719f8f6818a719193870e1d0d7",
+      "benchmarks/holdout/holdout_scenes.jsonl": "dbc95a2244ad1e614ce7f006354caeb31171d5f7f36f4343586ca5c3707c7771",
+      "benchmarks/holdout/manifest.json": "c5abd994a4d0424bedeeb930c0d05ac5fc814a486df535d408b30785ecdce7bc",
+      "benchmarks/ablation/ablation_scenes.jsonl": "65bad9061b1cddcc49b515dbc9333877af586a29ed16851fb5b518e38f2640f1",
+      "benchmarks/ablation/manifest.json": "839ecdb6acbce95c42c79bc0358bc7758467955b2e97daf172d816f148854ea3",
+      "benchmarks/diagnosis_corpus.jsonl": "0625e3e382021711b1e2084021e67a072b8b6a0d739dfab0804b34fc9e8c4b1b",
+      "docs/ANALYSIS_PLAN.md": "3f31aac9b6c92330d59bd1ec5b0a09ee54c8ceed836741ec1313a82dfefc1238",
+      "docs/EVALUATION.md": "086899edeaa4a7030df25f2369a5ba68ebf1d03a66c30b194fbe8b7f851fdde3"
+    }
+  },
+  "seeds": {
+    "m5_l3_seed": 42,
+    "m6_batch_seed_range": "42..71",
+    "m7_holdout_root_seed": 20261129,
+    "ablation_root_seed": 20261201
+  },
+  "llm_pin": {
+    "default_model": "deepseek-flash",
+    "base_url": "https://api.deepseek.com",
+    "temperature": 0.0,
+    "thinking": "disabled",
+    "max_tokens": 16384,
+    "usd_per_cny": 0.14084507042253522,
+    "system_prompt_sha256": "4a6315f4feebed23aab8198187d195feadafcb0b5c2068cfab66d5706f72b6d8",
+    "task_message_sha256": "57bb1a4f39b0b0e5ee512eb96b96e764fdb5616138d358d55f542d71cb786ad0",
+    "tool_schemas_sha256": "b5e3f9f43e89cdb8123ce4949bed13fa35c80c43a9237aab0ccfc17ea9685840"
+  },
+  "log_schemas": {
+    "agent_events_jsonl": [
+      "run_id",
+      "ts",
+      "event (start|llm_response|tool_call|tool_result|finish)",
+      "step",
+      "tool",
+      "arguments",
+      "result",
+      "usage",
+      "request_id",
+      "model",
+      "system_fingerprint"
+    ],
+    "episode_jsonl": [
+      "scene_id",
+      "seed",
+      "mirror",
+      "mass_scale",
+      "friction_scale",
+      "pose_noise_xy_m",
+      "passed",
+      "reason",
+      "safety_stopped",
+      "max_force_n",
+      "internal_force_n",
+      "rel_pose_error_m",
+      "rel_ori_error_deg",
+      "max_tilt_deg",
+      "slip_m",
+      "sync_error_ms",
+      "min_arm_distance_m",
+      "both_arms_released",
+      "used_tamp",
+      "elapsed_s"
+    ]
+  }
+}

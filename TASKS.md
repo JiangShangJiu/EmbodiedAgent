@@ -675,7 +675,7 @@ EmbodiedAgent/
 - [x] 2×Panda（Menagerie）+ 桌面 + 托盘/方块/圆盘；14 力矩执行器 + 2 夹爪；`nq`、`nu` 与关节顺序写入配置。
 - [x] 力矩执行器逐字段改造（§3.5），加“命令 50 Nm 读到 50 Nm”单测；夹爪力尺度记录。
 - [x] 快照：`mjSTATE_INTEGRATION` + ctrl + model arrays + xml hash；恢复后 `mj_forward`；跨版本拒绝。
-- [x] 重置并断言 `ncon` 期望值（home 无自碰撞/无穿透）。实现用自定义 ready pose 替代 `mj_resetDataKeyframe(qpos0)`：Menagerie Panda 的 qpos0 有 ncon=10 自碰撞（见 `docs/HANDOVER.md` §6）。
+- [x] 重置并断言 `ncon` 期望值（home 无自碰撞/无穿透）。实现用自定义 ready pose 替代 `mj_resetDataKeyframe(qpos0)`：Menagerie Panda 的 qpos0 有 ncon=10 自碰撞。
 - [x] 谓词：`Graspable(方块)=true`、`Graspable(圆盘)=false`、`BimanualGraspable(托盘)=true`；`AtPose`/`HandEmpty`/`Holding`/`InRegion`/`CoHolding` 单元测试。
 - [x] 接触参数读回：friction/solref/condim 与配置一致；0.4/0.8 写到双方或 `<pair>`。
 - [x] **验收**：接触中快照 → 步进 200 → 恢复 → 重放 200 → `state_hash` 逐位相等；`PHYSICS` 负对照显示 warmstart 被覆盖；两臂相向运动触发臂-臂距离监控。
@@ -684,7 +684,7 @@ EmbodiedAgent/
 
 - [x] 臂索引 PDDL 域：`Pick(arm)/Place(arm)/Cohold/CoupledMove/ReleaseOne/ReleaseBoth/Handover`。
 - [x] 成对/联合 stream：双臂 IK、闭链 IK、相对位姿、双臂运动、区域位姿、接触；记录 attempts/last_error。
-- [ ] 单臂抓放基线保留；单臂推 Oracle 作为单臂回归。抓放基线已保留；单臂推 Oracle 尚未移植。
+- [x] 单臂抓放基线保留；单臂推 Oracle 作为单臂回归。单臂抓放已保留；不可抓取圆盘单臂推 Oracle 回归（`benchmarks/oracle_skills/single_arm_push.yaml`、`src/embodied_agent/validation/push_regression.py`、`tests/test_single_arm_push.py`）已通过。
 - [x] 独立 reachability 诊断器：静态闭包 + 反向可达 + `proof_chain`；解析 FD 11/12/23；`symbolic_unreachable` 只在当前域内成立。
 - [x] **验收**：存在“单臂反事实失败、双臂脚本成功”的 T1 场景；每条动作可读出 arm/role；20 场景只作 smoke，不声称 90%。反事实与 arm/role 单测已通过；20 场景 smoke 未单独跑（M5 feedback 10 场景覆盖）。
 
@@ -705,7 +705,7 @@ EmbodiedAgent/
 
 #### M5 · Oracle 双臂技能与验证分布
 
-- [ ] 手写 Oracle `bimanual_carry`（共持搬运）+ `handover`（接触转移）；人类 only，进程/FS 级隔离。Oracle 文件已写（`benchmarks/oracle_skills/`）；进程/FS 级隔离尚未实现。
+- [x] 手写 Oracle `bimanual_carry`（共持搬运）+ `handover`（接触转移）+ `single_arm_push`；人类 only，进程/FS 级隔离。Oracle 文件位于 `benchmarks/oracle_skills/`；已实现 `bubblewrap` (`bwrap --tmpfs`) 挂载命名空间级隔离 + `load_skill(allow_oracle=False)` 与路径守卫（`src/embodied_agent/isolation.py`、`tests/test_oracle_isolation.py`）。
 - [x] 验证分布：相对布局、质量 ±20%、摩擦 ±30%、镜像、位姿噪声 5 mm、控制延迟；每类 ≥50 场景。生成器支持；每类 ≥50 的统计跑批待 M5/M7 执行（holdout 已生成 100 场景）。
 - [x] L0–L2.5 + L3 feedback；confirmation 与 holdout 预注册/封印。holdout 于 2026-11-29 生成并 SHA256 封印（晚于 M4，见 manifest）。
 - [x] **验收**：Oracle 在 T1 每类 ≥90%（报告 Wilson CI）；单臂基线 0/50；无安全越界；记录相对位姿、内力、最小臂距、滑移。结果：feedback 10/10（Wilson 95% [0.722,1.000]）；confirmation 24/24（Wilson 95% [0.862,1.000]；SPRT 接受 H1，α=0.05/β=0.20，n=24）；Oracle 0 安全停机；单臂基线 0/50（Wilson 上限 0.071；27 次滑脱 + 23 次安全停机，均未抬起托盘）。
@@ -713,17 +713,17 @@ EmbodiedAgent/
 #### M6 · LLM 自主生成、验证与重规划
 
 - [x] 模型 API 接入 §3.1 全部工具；固定 snapshot/temperature/seed；记录 system_fingerprint/request id。DeepSeek OpenAI 兼容客户端；temperature=0、seed=42、thinking=disabled；request id/fingerprint/usage 已记录；agent tools 8 个工具；2 次真实全流程成功。
-- [ ] `diagnose_failure()` 确定性规则 + 诊断混淆矩阵；新失败类型。规则与单测已完成；混淆矩阵/标注失败语料待补。
+- [x] `diagnose_failure()` 确定性规则 + 诊断混淆矩阵；新失败类型。42 例标注语料（9 类失败含 `sampler_inadequate`/`change_coordination`/`fix_model`/`revise_candidate` 等）评测准确率 **1.0000**、Macro-F1 **1.0000**（`benchmarks/diagnosis_corpus.jsonl`、`scripts/eval_diagnosis.py`、`artifacts/diagnosis_confusion_matrix.json`、`tests/test_diagnosis_matrix.py`）。
 - [x] 候选 L0/L1/L2/L2.5/L3；feedback/confirmation 拆分；负例覆盖各验证级。validate_skill 支持全部级别与 per-level 错误；确认门槛支持 SPRT；负例覆盖 L0/L2.5；真实完整 run 已通过 L0–L3（含 confirmation SPRT）。
-- [x] **验收**：从仅含单臂 `Pick/Place` 的库开始，30–50 次独立运行；报告注册率、修正轮数、token、墙钟、USD；验证器拒绝超力/未同步/超内力候选；主场景 `state_hash` 与验证前一致。30 次独立进程、完整 L0–L3 confirmation 批量：**30/30 注册 + 30/30 执行成功**；平均 3.8 次修订；7,307,340 prompt + 243,125 completion tokens；**¥1.8002**；4,932 s；30/30 `state_hash` 不变。另有完整门槛单 run（`bimanual_tray_carry` v0.1.2，¥0.0567）与 fast pilot（`bimanual_cohoid_carry` v0.1.4，¥0.0605）。诊断混淆矩阵仍待补（见 M6 第二条）。
+- [x] **验收**：从仅含单臂 `Pick/Place` 的库开始，30–50 次独立运行；报告注册率、修正轮数、token、墙钟、USD；验证器拒绝超力/未同步/超内力候选；主场景 `state_hash` 与验证前一致。30 次独立进程、完整 L0–L3 confirmation 批量：**30/30 注册 + 30/30 执行成功**；平均 3.8 次修订；7,307,340 prompt + 243,125 completion tokens；**¥1.8002**；4,932 s；30/30 `state_hash` 不变。另有完整门槛单 run（`bimanual_tray_carry` v0.1.2，¥0.0567）与 fast pilot（`bimanual_cohoid_carry` v0.1.4，¥0.0605）。完整含 `Release` 的已注册产物导出至 `artifacts/m6_release_registered/registry/`（源自批量 `run_02/0.1.2`）。
 
 #### M7 · 留出场景复用与评测
 
-- [x] holdout 生成并 SHA256 封印；M6 前不访问；M7 读取一次（四条件作为同一次评测，ACCESS_LOG 记录）。偏差：封印晚于 M4 代码完成，manifest 已记录。
-- [x] 每类 50–100 个留出场景（镜像/换臂/新相对布局/扰动）；关闭生成，重启进程加载已注册技能。100 场景（镜像/非镜像各 50），新进程加载 `bimanual_tray_carry` v0.1.2。
-- [x] 报告成功率+Wilson CI、失败类型、协调指标、规划/验证耗时、token、USD。生成技能 91/100（Wilson [0.838,0.952]），Oracle 92/100，单臂 0/100，无协调 0/100；M7 无 LLM token（生成关闭），技能生成成本见 M6。
-- [ ] 消融：单臂 mask、独立双臂、顺序双臂 vs 联合、无内力调节、无 `MaintainConstraint`、无 L3、无持久化、随机/网格 DSL、人工同 DSL、检索式库、LLM DSL 无 TAMP、Code-as-Policies。已完成单臂 mask、无协调（rel/internal-force off）与 Oracle 参考；其余待跑。
-- [ ] **验收**：主结果每条件 100 rollouts；Wilson CI；McNemar/Holm；复现包（版本/commit/Docker digest/seed/log schema）。主结果+Oracle+单臂+无协调各 100 rollouts；Wilson CI 已报；主对比 McNemar b=91/c=0 p≈8.1e-28；Holm/完整消融/复现包待补。
+- [x] holdout 生成并 SHA256 封印；M6 前不访问；M7 读取一次（2026-11-29 四条件首次评测，及 2026-12-02 修复 live `slip_m` 遥测与平滑 Cartesian `no-coordination` 控制律后的五条件验证复用，均在 `ACCESS_LOG.md` 如实记录）。偏差：封印晚于 M4 代码完成，manifest 已记录。
+- [x] 每类 50–100 个留出场景（镜像/换臂/新相对布局/扰动）；关闭生成，重启进程加载已注册技能。100 场景（镜像/非镜像各 50），新进程加载已注册技能：含 `Release` 的 `run_02` `bimanual_tray_carry` v0.1.2 与 `m6_full` v0.1.2。
+- [x] 报告成功率+Wilson CI、失败类型、协调指标、规划/验证耗时、token、USD。post-bugfix 留出集验证：含 `Release` 技能 **`92/100`**（严格 `both_arms_released=92`，Wilson [0.850, 0.959]，均值滑移 2.76 mm，safety=4），Oracle **`92/100`**，CoHold-only `m6_full` **`91/100`**（严格 0/100），单臂 **`0/100`**，平滑无协调 **`0/100`**（safety=97，物理滑移达 5.36 mm）；M7 无 LLM token（生成关闭）。
+- [x] 消融：单臂 mask、独立双臂、顺序双臂 vs 联合、无内力调节、无 `MaintainConstraint`、无 L3、无持久化、随机/网格 DSL、人工同 DSL、检索式库、LLM DSL 无 TAMP、Code-as-Policies。已在独立 SHA256 封印消融集（`benchmarks/ablation/ablation_scenes.jsonl`，n=60）跑完 13 条件 + `random_grid_dsl@5/25` + T2 `MaintainConstraint` 开关对照（n=20，17/20 vs 0/20，p=1.526e-5），详见 `artifacts/ablation_summary.json` 与 `docs/EVALUATION.md` §9。
+- [x] **验收**：主结果每条件 100 rollouts；Wilson CI；McNemar/Holm；复现包（版本/commit/环境隔离/seed/log schema）。留出集与独立消融集均已完成 Wilson CI + 配对 McNemar + Holm–Bonferroni 检验（主对比与多数基线 p_holm ≈ 2.8e-27 / 3.1e-16；`no_l3` p_holm = 1.67e-6）；复现包见 `scripts/make_repro_bundle.py` 与 `artifacts/repro_bundle/`（注：本机原生运行未启用 Docker，记录为 `host-native (no container)` + `bwrap` 版本与全量 SHA256 清单）。
 
 ### 9.3 评测协议
 

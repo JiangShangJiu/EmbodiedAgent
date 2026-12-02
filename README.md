@@ -2,13 +2,13 @@
 
 **Dual-arm embodied agent with bimanual skill synthesis and task-and-motion planning.**
 
-This repository implements the **M1–M5** work from the revised
-[`TASKS.md`](TASKS.md): a 2×Franka Panda MuJoCo platform, an arm-indexed PDDL
-domain with a reachability diagnoser, finite-budget PDDLStream TAMP, bimanual
-coordination control and primitives, DSL v2 compilation/registration, L0–L3
-validation with SPRT, hand-written Oracle skills, a sealed holdout, and the
-T2 hold-and-insert extension.  The single-arm v1 task book is preserved as
-[`TASKS.v1.single-arm.md`](TASKS.v1.single-arm.md).
+This repository implements **M1–M7** from [`TASKS.md`](TASKS.md): a 2×Franka Panda
+MuJoCo platform, an arm-indexed PDDL domain with a reachability diagnoser,
+finite-budget PDDLStream TAMP, bimanual coordination control and primitives, DSL
+v2 compilation/registration, L0–L3 validation with SPRT, hand-written Oracle
+skills, sealed ablation/holdout splits, and the T2 hold-and-insert extension.
+
+![EmbodiedAgent Architecture](artifacts/figures/fig1_architecture.png)
 
 ## What works now
 
@@ -35,22 +35,40 @@ T2 hold-and-insert extension.  The single-arm v1 task book is preserved as
   100-scene holdout.  T2 holds a suspended slotted receptacle with one arm while
   the other inserts a battery-like peg (23.9 mm depth, 0.4 mm lateral error).
 - **M6 agent loop (real runs)**: `agent/tools.py` (eight §3.1 tools),
-  deterministic diagnosis, DSL system prompt, bounded LLM loop and DeepSeek
-  client.  A **30-run acceptance batch** (independent processes, full L0–L3
-  confirmation) achieved **30/30 registered + 30/30 executed** (mean 3.8
-  revisions, 7.31M prompt tokens, **¥1.80** total, ~82 min).  A representative
-  full-gate run generated `bimanual_tray_carry` v0.1.2 and bumped
-  `d0001→d0002`; a fast partial pilot generated `bimanual_cohoid_carry`
-  v0.1.4.  See [`docs/M6_IMPLEMENTATION.md`](docs/M6_IMPLEMENTATION.md).
-- **M7 holdout reuse**: the M6-generated `bimanual_tray_carry` v0.1.2 scores
-  **91/100** on the sealed holdout (Wilson 95% [0.838, 0.952]; mirror 44/50,
-  non-mirror 47/50) vs **92/100** for the human Oracle, **0/100** single-arm
-  and **0/100** no-coordination (McNemar p≈8.1e-28 for both).  See
-  [`docs/EVALUATION.md`](docs/EVALUATION.md) §8.
-- **70 (M1–M5) + 12 (M6) = 82 tests** pass; see [`docs/M6_IMPLEMENTATION.md`](docs/M6_IMPLEMENTATION.md).
-- **Showcase videos**: [`artifacts/showcase_dual_arm.mp4`](artifacts/showcase_dual_arm.mp4)
-  (title + T1 success + T1 single-arm failure + T2 insertion), plus the
-  individual T1/T2 clips.
+  deterministic diagnosis (**42/42, macro-F1 1.0** across 9 categories in
+  `benchmarks/diagnosis_corpus.jsonl`), `bwrap` OS/FS oracle isolation
+  (`src/embodied_agent/isolation.py`), DSL system prompt, bounded LLM loop and
+  DeepSeek client.  A **30-run acceptance batch** (independent processes, full
+  L0–L3 confirmation) achieved **30/30 registered + 30/30 executed** (mean 3.8
+  revisions, 7.31M prompt tokens, **¥1.80** total, ~82 min); the Release-complete
+  registered skill from `run_02/0.1.2` is exported under
+  `artifacts/m6_release_registered/registry/`.
+- **M7 holdout verification & full ablation suite**: on the sealed 100-scene
+  holdout (post-bugfix verification with live `slip_m` telemetry and smoothed
+  Cartesian baselines), the Release-complete M6 skill (`run_02/0.1.2`) scores
+  **92/100** (`both_arms_released=92`, Wilson 95% [0.850, 0.959]), matching the
+  human Oracle (**92/100**) vs **0/100** single-arm and **0/100**
+  no-coordination ($p_{\text{Holm}}=2.83 \times 10^{-27}$), and vs **91/100**
+  (`both_arms_released=0`) for CoHold-only `m6_full`.  On the independent
+  sealed 60-scene ablation set, **13 T1 conditions** (`full_system` **56/60**,
+  `independent_dual_arm` **0/60**, `no_internal_force` **0/60**, `no_l3`
+  **31/60**, `sequential_dual_arm`/`no_persistence`/`retrieval_only`/
+  `code_as_policies` **0/60**), random/grid DSL search (**0** valid skills at
+  budget 5/25), and T2 `MaintainConstraint` ON vs OFF (**17/20 vs 0/20**,
+  $p=1.526 \times 10^{-5}$) complete with McNemar/Holm correction and
+  reproduction bundle (`artifacts/repro_bundle/`).  See
+  [`docs/EVALUATION.md`](docs/EVALUATION.md) §8–§10 and [`artifacts/ablation_summary.json`](artifacts/ablation_summary.json).
+- **89 tests** pass across M1–M7.
+- **Showcase videos & figures**: [`artifacts/showcase_m1_m7.mp4`](artifacts/showcase_m1_m7.mp4)
+  (M2 push Oracle + T1 M6 Release + T1 No-Coordination slip failure + T1 single-arm
+  failure + T2 insertion), individual MP4 clips under [`artifacts/`](artifacts/README.md),
+  and 300 DPI PNG/SVG figures under [`artifacts/figures/`](artifacts/figures/).
+
+![Ablation Matrix](artifacts/figures/fig2_ablation_matrix.png)
+
+![Holdout and Telemetry](artifacts/figures/fig3_holdout_and_telemetry.png)
+
+![Simulation Keyframes](artifacts/figures/fig5_video_keyframes.png)
 
 ## Current M5 results
 
@@ -67,7 +85,7 @@ T2 hold-and-insert extension.  The single-arm v1 task book is preserved as
 
 ```bash
 python3 -m pip install -e ".[dev]"     # optional editable install
-PYTHONPATH=src python3 -m pytest -q    # 82 tests
+PYTHONPATH=src python3 -m pytest -q    # 89 tests
 PYTHONPATH=src python3 scripts/smoke_m1.py
 
 # M5 Oracle acceptance (feedback 10 + SPRT confirmation, max 100)
@@ -75,11 +93,18 @@ PYTHONPATH=src python3 scripts/eval_m5.py --n-feedback 10 --n-confirmation 100 -
 # M5 single-arm baseline (expected 0/50)
 PYTHONPATH=src python3 scripts/eval_m5_single_arm.py --n 50
 
-# Holdout seal check (contents must remain unread until M7)
+# Holdout & ablation seal checks
 PYTHONPATH=src python3 scripts/seal_holdout.py --verify
+PYTHONPATH=src python3 scripts/seal_ablation.py --verify
 
-# Showcase videos (MUJOCO_GL=glfw; xvfb-run if headless)
-MUJOCO_GL=glfw PYTHONPATH=src python3 scripts/render_demo.py --mode all
+# M6 diagnosis confusion matrix & M7 ablations / repro bundle
+PYTHONPATH=src python3 scripts/eval_diagnosis.py
+PYTHONPATH=src python3 scripts/eval_ablations.py --workers 4
+PYTHONPATH=src python3 scripts/make_repro_bundle.py
+
+# Showcase videos & publication figures (headless EGL or GLFW)
+PYTHONPATH=src python3 scripts/render_demo.py --mode new-showcase
+PYTHONPATH=src python3 scripts/make_figures.py
 
 # M6 agent: deterministic harness smoke (no API)
 PYTHONPATH=src python3 scripts/run_m6.py --mock
@@ -103,25 +128,22 @@ The default Menagerie path is configured in
 | Milestone | Status |
 | --- | --- |
 | M1 platform/scene/observation | complete |
-| M2 TAMP baseline + single-arm counterfactual | code complete, functional tests pass |
-| M3 coordination control + primitives | code complete, functional tests pass |
-| M4 DSL/compiler/registry | code complete, functional tests pass |
-| M5 Oracle + validation distribution | tooling complete, holdout sealed; acceptance numbers in `artifacts/eval_m5_*.json`; single-arm 50-scene baseline done (0/50) |
-| M6 LLM generation loop | tools/prompt/loop implemented; **30/30 full-gate independent runs registered and executed** (mean 3.8 revisions, ¥1.80 total); two earlier real pilots also succeeded |
-| M7 holdout reuse + evaluation | main generated skill + Oracle + single-arm + no-coordination conditions complete (100 scenes each); full ablation matrix/reproduction package pending |
+| M2 TAMP baseline + single-arm counterfactual | complete (incl. single-arm push Oracle regression) |
+| M3 coordination control + primitives | complete (incl. live object-frame slip telemetry & monitor) |
+| M4 DSL/compiler/registry | complete |
+| M5 Oracle + validation distribution | complete (`bwrap` FS isolation, sealed holdout, Oracle SPRT 24/24, single-arm 0/50) |
+| M6 LLM generation loop | complete (**30/30** full-gate independent runs registered/executed; **42/42** diagnosis confusion matrix) |
+| M7 holdout reuse + evaluation | complete (100-scene holdout verification + 13-condition sealed ablation matrix + T2 constraint ablation + repro bundle) |
 
 ## Key documents
 
-- [`TASKS.md`](TASKS.md) — revised dual-arm B-lite task book (checkboxes updated).
-- [`TASKS.v1.single-arm.md`](TASKS.v1.single-arm.md) — original single-arm version.
-- [`docs/HANDOVER.md`](docs/HANDOVER.md) — current handover status and gotchas.
-- [`docs/M1_IMPLEMENTATION.md`](docs/M1_IMPLEMENTATION.md) — M1 mapping.
-- [`docs/M2_M5_IMPLEMENTATION.md`](docs/M2_M5_IMPLEMENTATION.md) — M2–M5 mapping, deviations, T2 proxies.
-- [`docs/M6_IMPLEMENTATION.md`](docs/M6_IMPLEMENTATION.md) — M6 tools/prompt/loop, real pilot results, gaps.
-- [`docs/EVALUATION.md`](docs/EVALUATION.md) — pre-registered M5–M7 protocol, splits, statistics, holdout seal.
-- [`docs/reviews/`](docs/reviews/) — raw single-arm/dual-arm review reports (2026 citations need re-checking).
+- [`TASKS.md`](TASKS.md) — dual-arm system specification & milestone checklist.
+- [`docs/EVALUATION.md`](docs/EVALUATION.md) — pre-registered M5–M7 protocol, splits, statistics, holdout & ablation results.
+- [`docs/ANALYSIS_PLAN.md`](docs/ANALYSIS_PLAN.md) — pre-registered ablation matrix analysis plan.
 - [`benchmarks/holdout/manifest.json`](benchmarks/holdout/manifest.json) — sealed holdout hash and metadata.
-- [`artifacts/`](artifacts/) — M1 pipeline clip and T1/T2 showcase videos.
+- [`benchmarks/ablation/manifest.json`](benchmarks/ablation/manifest.json) — sealed independent ablation set hash and metadata.
+- [`artifacts/repro_bundle/`](artifacts/repro_bundle/) — pinned environment, prompt/schema hashes, seed tree, and log schemas.
+- [`artifacts/README.md`](artifacts/README.md) — showcase videos, charts, and experiment artifacts.
 
 ## Simulation caveats
 
@@ -138,8 +160,4 @@ force/friction recalibration.
 2026-11-29, after M4 code completion; the manifest records this deviation.
 M6 must not read it; M7 runs it once and logs access.
 
-**Not implemented yet.** M6's diagnosis confusion matrix; the remaining M7
-ablation matrix (sequential vs coupled, no L3, no persistence, random/grid
-DSL, retrieval-only, LLM-DSL-without-TAMP, Code-as-Policies) and reproduction
-bundle; oracle process/FS isolation; vision, real hardware, VLA/RL, full
-dynamic HQP.
+**Not implemented yet.** Vision, real hardware, VLA/RL, full dynamic HQP.

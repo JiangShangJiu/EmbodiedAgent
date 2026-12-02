@@ -1,0 +1,51 @@
+[
+  {
+    "comparison": "generated_release vs no-coordination",
+    "b_first_only": 92,
+    "c_second_only": 0,
+    "p_raw": 4.0389678347315804e-28,
+    "p_holm": 2.8272774843121063e-27
+  },
+  {
+    "comparison": "generated_release vs single-arm",
+    "b_first_only": 92,
+    "c_second_only": 0,
+    "p_raw": 4.0389678347315804e-28,
+    "p_holm": 2.8272774843121063e-27
+  },
+  {
+    "comparison": "generated_release vs oracle",
+    "b_first_only": 0,
+    "c_second_only": 0,
+    "p_raw": 1.0,
+    "p_holm": 1.0
+  },
+  {
+    "comparison": "generated_release vs m6_full (strict_release)",
+    "b_first_only": 92,
+    "c_second_only": 0,
+    "p_raw": 4.0389678347315804e-28,
+    "p_holm": 2.8272774843121063e-27
+  },
+  {
+    "comparison": "m6_full vs no-coordination",
+    "b_first_only": 91,
+    "c_second_only": 0,
+    "p_raw": 8.077935669463161e-28,
+    "p_holm": 3.2311742677852644e-27
+  },
+  {
+    "comparison": "m6_full vs single-arm",
+    "b_first_only": 91,
+    "c_second_only": 0,
+    "p_raw": 8.077935669463161e-28,
+    "p_holm": 3.2311742677852644e-27
+  },
+  {
+    "comparison": "m6_full vs oracle",
+    "b_first_only": 0,
+    "c_second_only": 1,
+    "p_raw": 1.0,
+    "p_holm": 1.0
+  }
+]

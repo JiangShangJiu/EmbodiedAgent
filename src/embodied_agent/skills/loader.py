@@ -12,6 +12,7 @@ from typing import Any
 
 import yaml
 
+from ..isolation import assert_oracle_access_allowed
 from .schema import SkillSpec
 
 MAX_TEXT_BYTES = 256_000
@@ -85,8 +86,9 @@ def load_skill_text(text: str) -> SkillSpec:
         raise SkillLoadError(f"schema validation failed: {exc}") from exc
 
 
-def load_skill(path: str | Path) -> SkillSpec:
+def load_skill(path: str | Path, *, allow_oracle: bool = True) -> SkillSpec:
     p = Path(path)
+    assert_oracle_access_allowed(p, allow_oracle=allow_oracle)
     if not p.is_file():
         raise SkillLoadError(f"skill file not found: {p}")
     return load_skill_text(p.read_text(encoding="utf-8"))
