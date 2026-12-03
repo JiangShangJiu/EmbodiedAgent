@@ -1,0 +1,133 @@
+# Scenario 1: Mobile Dual-Arm Cooperative Logistics Transport
+# Shared unified mobile dual-arm Franka Panda platform.
+scene_id: mobile_logistics
+base_bounds_xy: [-2.6, 2.6, -2.2, 2.2]
+
+robot:
+  panda_xml: "/home/xiaomeng/mujoco/mujoco_menagerie/franka_emika_panda/panda.xml"
+  base_start: [-0.25, -0.70, 0.0]
+  base_footprint_half_xy: [0.32, 0.29]
+  left_mount_pos: [0.08, 0.25, 0.78]
+  right_mount_pos: [0.08, -0.25, 0.78]
+  left_home_pose: [0.18, -0.58, 0.12, -2.18, 0.05, 1.62, 0.785]
+  right_home_pose: [-0.18, -0.58, -0.12, -2.18, -0.05, 1.62, 0.785]
+  timestep_s: 0.002
+  finger_open: 0.04
+  arm_torque_limits_nm: [87.0, 87.0, 87.0, 87.0, 12.0, 12.0, 12.0]
+  base_force_limits: [450.0, 450.0, 220.0]
+  gripper_force_scale: 42.0
+
+fixtures:
+  shelf_main:
+    kind: shelf
+    pos: [-1.72, 0.45, 0.0]
+    size: [0.24, 0.72, 0.39]
+    surface_z: 0.78
+    upper_deck_z: 1.50
+    color: [0.52, 0.56, 0.62, 1.0]
+    slots:
+      shelf_bay_1:
+        center: [-1.66, 0.85, 0.78]
+        size: [0.18, 0.24]
+        approach_yaw: 3.14159265
+        headroom_m: 0.70
+        kind: shelf
+      shelf_bay_2:
+        center: [-1.66, 0.05, 0.78]
+        size: [0.18, 0.24]
+        approach_yaw: 3.14159265
+        headroom_m: 0.70
+        kind: shelf
+
+  pallet_main:
+    kind: pallet
+    pos: [1.65, 0.45, 0.0]
+    size: [0.28, 0.72, 0.34]
+    surface_z: 0.68
+    color: [0.24, 0.46, 0.72, 1.0]
+    slots:
+      pallet_slot_1:
+        center: [1.62, 0.85, 0.68]
+        size: [0.20, 0.24]
+        approach_yaw: 0.0
+        headroom_m: 1.80
+        kind: pallet
+      pallet_slot_2:
+        center: [1.62, 0.05, 0.68]
+        size: [0.20, 0.24]
+        approach_yaw: 0.0
+        headroom_m: 1.80
+        kind: pallet
+
+  staging_table:
+    kind: buffer
+    pos: [0.0, -1.55, 0.0]
+    size: [0.55, 0.26, 0.37]
+    surface_z: 0.74
+    color: [0.46, 0.49, 0.54, 1.0]
+    slots:
+      staging_slot_1:
+        center: [-0.25, -1.52, 0.74]
+        size: [0.20, 0.20]
+        approach_yaw: -1.57079633
+        headroom_m: 1.80
+        kind: staging
+      staging_slot_2:
+        center: [0.25, -1.52, 0.74]
+        size: [0.20, 0.20]
+        approach_yaw: -1.57079633
+        headroom_m: 1.80
+        kind: staging
+
+  obstacle_pillar_north:
+    kind: obstacle
+    pos: [0.0, 0.90, 0.50]
+    size: [0.18, 0.18, 0.50]
+    color: [0.24, 0.26, 0.30, 1.0]
+
+  obstacle_barrier_mid:
+    kind: obstacle
+    pos: [0.04, 0.26, 0.35]
+    size: [0.20, 0.22, 0.35]
+    color: [0.26, 0.28, 0.32, 1.0]
+
+conveyors: {}
+
+objects:
+  crate_blue:
+    kind: crate
+    size: [0.10, 0.105, 0.065]
+    mass_kg: 0.60
+    real_mass_kg: 6.0
+    friction: [1.0, 0.005, 0.0001]
+    pose: [-1.66, 0.85, 0.846]
+    quat: [1.0, 0.0, 0.0, 0.0]
+    color: [0.16, 0.48, 0.84, 1.0]
+    handle_spacing_m: 0.30
+    handle_axis: "y"
+
+  crate_orange:
+    kind: crate
+    size: [0.10, 0.105, 0.065]
+    mass_kg: 0.60
+    real_mass_kg: 6.0
+    friction: [1.0, 0.005, 0.0001]
+    pose: [1.62, 0.85, 0.746]
+    quat: [1.0, 0.0, 0.0, 0.0]
+    color: [0.90, 0.44, 0.12, 1.0]
+    handle_spacing_m: 0.30
+    handle_axis: "y"
+
+  parcel_green:
+    kind: box
+    size: [0.024, 0.024, 0.036]
+    mass_kg: 0.14
+    friction: [1.0, 0.005, 0.0001]
+    pose: [-1.66, 0.05, 0.817]
+    quat: [1.0, 0.0, 0.0, 0.0]
+    color: [0.18, 0.72, 0.36, 1.0]
+
+default_goal:
+  crate_blue: pallet_slot_1
+  crate_orange: pallet_slot_2
+  parcel_green: staging_slot_2

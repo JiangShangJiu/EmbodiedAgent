@@ -1,0 +1,100 @@
+{
+  "scenario1_cooperative_transport": {
+    "mp4": "/home/xiaomeng/code/EmbodiedAgent/artifacts/mobile_dual_arm/scenario1_cooperative_transport.mp4",
+    "success": true,
+    "sim_time_s": 69.43,
+    "plan_steps": [
+      "move_base((-0.25,-0.70) -> (0.94,0.85))",
+      "bimanual_pick(crate_orange @ pallet_slot_1)",
+      "wb_bimanual_transport(crate_orange: (0.94,0.85)->(0.94,0.05))",
+      "bimanual_place(crate_orange -> pallet_slot_2)",
+      "move_base((0.94,0.05) -> (-0.98,0.85))",
+      "bimanual_pick(crate_blue @ shelf_bay_1)",
+      "wb_bimanual_transport(crate_blue: (-0.98,0.85)->(0.25,-0.84))",
+      "wb_bimanual_transport(crate_blue: (0.25,-0.84)->(0.94,0.85))",
+      "bimanual_place(crate_blue -> pallet_slot_1)",
+      "move_base((0.94,0.85) -> (-0.98,0.05))",
+      "pick_single(left, parcel_green @ shelf_bay_2)",
+      "move_base((-0.98,0.05) -> (0.25,-0.84))",
+      "place_single(left, parcel_green -> staging_slot_2)"
+    ],
+    "plan_solve_s": 1.564,
+    "max_crate_tilt_deg": 1.566,
+    "max_rel_err_mm": 4.176,
+    "qp_p99_ms": 0.21,
+    "safety_stops": 0
+  },
+  "scenario1_reconfig_plan": {
+    "mp4": "/home/xiaomeng/code/EmbodiedAgent/artifacts/mobile_dual_arm/scenario1_reconfig_plan.mp4",
+    "success": true,
+    "sim_time_s": 41.62,
+    "plan_steps": [
+      "move_base((-0.25,-0.70) -> (-0.98,0.05))",
+      "pick_single(left, parcel_green @ shelf_bay_2)",
+      "move_base((-0.98,0.05) -> (0.94,0.05))",
+      "place_single(left, parcel_green -> pallet_slot_2)",
+      "move_base((0.94,0.05) -> (-0.98,0.85))",
+      "bimanual_pick(crate_blue @ shelf_bay_1)",
+      "wb_bimanual_transport(crate_blue: (-0.98,0.85)->(-0.25,-0.84))",
+      "bimanual_place(crate_blue -> staging_slot_1)"
+    ],
+    "plan_solve_s": 0.443,
+    "max_crate_tilt_deg": 1.554,
+    "max_rel_err_mm": 4.321,
+    "safety_stops": 0
+  },
+  "scenario2_dynamic_conveyor": {
+    "mp4": "/home/xiaomeng/code/EmbodiedAgent/artifacts/mobile_dual_arm/scenario2_dynamic_conveyor.mp4",
+    "part_a": {
+      "success": true,
+      "sim_time_s": 37.89,
+      "plan_steps": [
+        "move_base((-0.30,-0.10) -> (-0.13,0.22))",
+        "dyn_pick_stat(left, wp_blue @ conveyor_main, t=2.5s)",
+        "dyn_pick_stat(right, wp_red @ conveyor_main, t=9.7s)",
+        "move_base((-0.13,0.22) -> (0.00,-0.38))",
+        "parallel_dual_place(right:wp_red->buffer_slot_1 || left:wp_blue->buffer_slot_2)",
+        "move_base((0.00,-0.38) -> (-0.88,-0.38))",
+        "pick_single(right, wp_teal @ station_a_slot)",
+        "move_base((-0.88,-0.38) -> (0.88,-0.38))",
+        "place_single(right, wp_teal -> station_b_slot)"
+      ],
+      "plan_solve_s": 0.736,
+      "parallelized_pairs": 1,
+      "safety_stops": 0
+    },
+    "part_b": {
+      "success": true,
+      "sim_time_s": 30.8,
+      "initial_plan_steps": [
+        "move_base((-0.30,-0.10) -> (-1.25,0.22))",
+        "dyn_pick_stat(right, wp_amber @ conveyor_main, t=5.8s)",
+        "move_base((-1.25,0.22) -> (-0.88,-0.38))",
+        "pick_single(left, wp_teal @ station_a_slot)",
+        "place_single(right, wp_amber -> station_a_slot)",
+        "move_base((-0.88,-0.38) -> (-0.13,0.22))",
+        "load_conveyor(left, wp_teal -> conveyor_main)"
+      ],
+      "replanned_steps": [
+        "move_base((-1.25,0.22) -> (-1.07,0.22))",
+        "dyn_pick_moving(right, wp_amber @ conveyor_main, t=6.1s)",
+        "move_base((-0.93,0.22) -> (-0.88,-0.38))",
+        "pick_single(left, wp_teal @ station_a_slot)",
+        "place_single(right, wp_amber -> station_a_slot)",
+        "move_base((-0.88,-0.38) -> (-0.13,0.22))",
+        "load_conveyor(left, wp_teal -> conveyor_main)"
+      ],
+      "replan_events": [
+        {
+          "attempt": 0,
+          "time_s": 4.882,
+          "step": "dyn_pick_stat(right, wp_amber @ conveyor_main, t=5.8s)",
+          "reason": "belt_speed_exceeds_stationary_limit"
+        }
+      ],
+      "safety_stops": 0
+    }
+  },
+  "master_showcase_mp4": "/home/xiaomeng/code/EmbodiedAgent/artifacts/mobile_dual_arm/mobile_dual_arm_showcase.mp4",
+  "summary_figure_png": "/home/xiaomeng/code/EmbodiedAgent/artifacts/mobile_dual_arm/planning_and_telemetry_summary.png"
+}

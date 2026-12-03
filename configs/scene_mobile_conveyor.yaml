@@ -1,0 +1,121 @@
+# Scenario 2: Mobile Dual-Arm Dynamic Conveyor Tending
+# Shared unified mobile dual-arm Franka Panda platform.
+scene_id: mobile_conveyor
+base_bounds_xy: [-2.6, 2.6, -2.0, 2.0]
+
+robot:
+  panda_xml: "/home/xiaomeng/mujoco/mujoco_menagerie/franka_emika_panda/panda.xml"
+  base_start: [-0.30, -0.10, 1.57079633]
+  base_footprint_half_xy: [0.32, 0.29]
+  left_mount_pos: [0.08, 0.25, 0.78]
+  right_mount_pos: [0.08, -0.25, 0.78]
+  left_home_pose: [0.18, -0.58, 0.12, -2.18, 0.05, 1.62, 0.785]
+  right_home_pose: [-0.18, -0.58, -0.12, -2.18, -0.05, 1.62, 0.785]
+  timestep_s: 0.002
+  finger_open: 0.04
+  arm_torque_limits_nm: [87.0, 87.0, 87.0, 87.0, 12.0, 12.0, 12.0]
+  base_force_limits: [450.0, 450.0, 220.0]
+  gripper_force_scale: 28.0
+
+fixtures:
+  station_a:
+    kind: station
+    pos: [-0.88, -1.10, 0.0]
+    size: [0.28, 0.24, 0.39]
+    surface_z: 0.78
+    color: [0.24, 0.44, 0.48, 1.0]
+    slots:
+      station_a_slot:
+        center: [-0.88, -1.06, 0.78]
+        size: [0.18, 0.16]
+        approach_yaw: -1.57079633
+        headroom_m: 1.80
+        kind: station
+
+  buffer_table:
+    kind: buffer
+    pos: [0.0, -1.10, 0.0]
+    size: [0.46, 0.24, 0.39]
+    surface_z: 0.78
+    color: [0.45, 0.48, 0.54, 1.0]
+    slots:
+      buffer_slot_1:
+        center: [-0.22, -1.06, 0.78]
+        size: [0.16, 0.16]
+        approach_yaw: -1.57079633
+        headroom_m: 1.80
+        kind: buffer
+      buffer_slot_2:
+        center: [0.22, -1.06, 0.78]
+        size: [0.16, 0.16]
+        approach_yaw: -1.57079633
+        headroom_m: 1.80
+        kind: buffer
+
+  station_b:
+    kind: station
+    pos: [0.88, -1.10, 0.0]
+    size: [0.28, 0.24, 0.39]
+    surface_z: 0.78
+    color: [0.34, 0.32, 0.54, 1.0]
+    slots:
+      station_b_slot:
+        center: [0.88, -1.06, 0.78]
+        size: [0.18, 0.16]
+        approach_yaw: -1.57079633
+        headroom_m: 1.80
+        kind: station
+
+conveyors:
+  conveyor_main:
+    start_xy: [-2.20, 0.90]
+    end_xy: [2.20, 0.90]
+    width_m: 0.44
+    height_z: 0.78
+    speed_m_s: 0.10
+    n_slats: 24
+    approach_side: neg_y
+    friction: [0.8, 0.005, 0.0001]
+
+objects:
+  wp_red:
+    kind: workpiece
+    size: [0.024, 0.024, 0.032]
+    mass_kg: 0.14
+    friction: [1.0, 0.005, 0.0001]
+    pose: [-1.10, 0.90, 0.813]
+    quat: [1.0, 0.0, 0.0, 0.0]
+    color: [0.86, 0.22, 0.24, 1.0]
+
+  wp_blue:
+    kind: workpiece
+    size: [0.024, 0.024, 0.032]
+    mass_kg: 0.14
+    friction: [1.0, 0.005, 0.0001]
+    pose: [-0.62, 0.90, 0.813]
+    quat: [1.0, 0.0, 0.0, 0.0]
+    color: [0.18, 0.52, 0.90, 1.0]
+
+  wp_amber:
+    kind: workpiece
+    size: [0.024, 0.024, 0.032]
+    mass_kg: 0.14
+    friction: [1.0, 0.005, 0.0001]
+    pose: [-1.85, 0.90, 0.813]
+    quat: [1.0, 0.0, 0.0, 0.0]
+    color: [0.95, 0.68, 0.12, 1.0]
+
+  wp_teal:
+    kind: workpiece
+    size: [0.024, 0.024, 0.032]
+    mass_kg: 0.14
+    friction: [1.0, 0.005, 0.0001]
+    pose: [-0.88, -1.06, 0.813]
+    quat: [1.0, 0.0, 0.0, 0.0]
+    color: [0.12, 0.78, 0.62, 1.0]
+
+default_goal:
+  wp_red: buffer_slot_1
+  wp_blue: buffer_slot_2
+  wp_teal: station_b_slot
+  wp_amber: station_a_slot
