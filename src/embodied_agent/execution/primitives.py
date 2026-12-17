@@ -8,7 +8,6 @@ Every primitive takes explicit ``arms``, ``frame``, ``timeout_s``, ``stiffness``
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
 import math
 from typing import Any, Callable
 
@@ -34,27 +33,9 @@ from ..planning.motion.dual_arm_ik import (
 from ..planning.motion.dual_arm_motion import ArmTrajectory, plan_single_arm_rrt
 from ..safety.monitor import SafetyMonitor, SafetyState, SafetyStatus
 from ..world_model.predicates import WorldModel, _q_conj, _q_normalize, _q_rotate, relative_pose
+from .results import PrimitiveResult
 
 StepCallback = Callable[[DualPandaEnv, dict[str, Any]], None]
-
-
-@dataclass
-class PrimitiveResult:
-    status: str  # success | guard_triggered | timeout | safety_stop
-    primitive: str
-    arms: tuple[str, ...]
-    ee_poses: dict[str, Pose] = field(default_factory=dict)
-    max_force_n: float = 0.0
-    contacts: list[tuple[str, str]] = field(default_factory=list)
-    rel_pose_error_m: float = 0.0
-    rel_ori_error_deg: float = 0.0
-    sync_error_ms: float = 0.0
-    internal_force_n: float = 0.0
-    load_share: dict[str, float] = field(default_factory=lambda: {"left": 0.5, "right": 0.5})
-    slip_m: float = 0.0
-    max_tilt_deg: float = 0.0
-    safety_status: SafetyStatus | None = None
-    message: str = ""
 
 
 class PrimitiveRunner:
@@ -988,6 +969,8 @@ class PrimitiveRunner:
             f_lpf = 0.85 * f_lpf + 0.15 * f_cur
             if k % 5 == 0:
                 st = self.monitor.check(self.env, contact_phase=True, check_distance=(k % 15 == 0))
+                if self.step_callback is not None and k % 15 == 0:
+                    self.step_callback(self.env, {"primitive": "EstablishContact", "arm": arm})
                 if not st.ok:
                     self.monitor.execute_coordinated_stop(self.env)
                     return self._result("safety_stop", "EstablishContact", (arm,), safety_status=st)
@@ -1085,6 +1068,8 @@ class PrimitiveRunner:
             mujoco.mj_step2(self.env.model, self.env.data)
             if k % 10 == 0:
                 st = self.monitor.check(self.env, contact_phase=True, check_distance=(k % 20 == 0))
+                if self.step_callback is not None:
+                    self.step_callback(self.env, {"primitive": "ApplyWrench", "arms": list(arms)})
                 if not st.ok:
                     self.monitor.execute_coordinated_stop(self.env)
                     return self._result("safety_stop", "ApplyWrench", arms, safety_status=st)
@@ -1136,6 +1121,8 @@ class PrimitiveRunner:
 
     def observe(self, arms: tuple[str, ...] = ("left", "right"), *, frame: str = "world", timeout_s: float = 2.0) -> PrimitiveResult:
         self._validate_common("Observe", arms, frame, timeout_s)
+        if self.step_callback is not None:
+            self.step_callback(self.env, {"primitive": "Observe", "arms": list(arms)})
         mujoco.mj_forward(self.env.model, self.env.data)
         st = self.monitor.check(self.env)
         metrics = self._collect_contact_metrics()

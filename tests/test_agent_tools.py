@@ -8,7 +8,8 @@ import pytest
 
 from embodied_agent.agent.tools import AgentTools
 from embodied_agent.config import GlobalLimits, SceneConfig
-from embodied_agent.environment.dual_panda import DualPandaConfig, DualPandaEnv
+from embodied_agent.environment.dual_panda import DualPandaEnv
+from embodied_agent.harness.mujoco import MujocoHarness
 from embodied_agent.skills.compiler import StaticCompiler
 from embodied_agent.skills.loader import load_skill
 from embodied_agent.skills.registry import SkillRegistry
@@ -25,18 +26,16 @@ def _tools(
     limits: GlobalLimits,
     scene: SceneConfig,
 ) -> tuple[AgentTools, SkillRegistry]:
-    cfg = DualPandaConfig.from_yaml(ROOT / "configs" / "platform_dual_panda.yaml")
     env.set_object_pose("tray", np.array([0.0, -0.22, 0.765]), np.array([1.0, 0.0, 0.0, 0.0]))
     mujoco.mj_forward(env.model, env.data)
     wm = WorldModel(env, limits, region=scene.target_region)
     compiler = StaticCompiler(limits, SAMPLER_CATALOG)
     registry = SkillRegistry(tmp_path / "registry")
     tools = AgentTools(
-        env,
+        MujocoHarness(env, limits),
         wm,
         limits,
         scene,
-        cfg,
         compiler,
         registry,
         require_full_validation=False,

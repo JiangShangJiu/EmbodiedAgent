@@ -30,6 +30,7 @@ from .dual_panda import (
     Pose,
     _convert_arm_actuators_to_torque,
     _scale_gripper_force,
+    resolve_panda_xml,
 )
 from .state import (
     StateSnapshot,
@@ -72,6 +73,21 @@ class BasePose:
         p = np.asarray(p_world, dtype=float)
         dp = p - np.array([self.x, self.y, 0.0], dtype=float)
         return self.rot_matrix().T @ dp
+
+
+@dataclass
+class MobileObservation:
+    """Observation bundle for the mobile dual-arm platform."""
+
+    time: float
+    base: BasePose
+    base_velocity: np.ndarray
+    qpos: np.ndarray
+    qvel: np.ndarray
+    objects: dict[str, Pose]
+    ee: dict[str, Pose]
+    gripper_width: dict[str, float]
+    contacts: list[ContactInfo]
 
 
 @dataclass(frozen=True)
@@ -283,7 +299,7 @@ class MobileDualPandaConfig:
             k: MobileObjectSpec.from_dict(k, v) for k, v in d.get("objects", {}).items()
         }
         return cls(
-            panda_xml=Path(robot.get("panda_xml", "/home/xiaomeng/mujoco/mujoco_menagerie/franka_emika_panda/panda.xml")).expanduser(),
+            panda_xml=resolve_panda_xml(robot.get("panda_xml")),
             scene_id=str(d.get("scene_id", "mobile_dual_arm")),
             base_start=tuple(float(v) for v in robot.get("base_start", (0.0, -0.5, 0.0))),
             base_footprint_half_xy=tuple(float(v) for v in robot.get("base_footprint_half_xy", (0.32, 0.29))),
@@ -756,8 +772,23 @@ class MobileDualPandaEnv:
             and (m.geom_contype[gid] != 0 or m.geom_conaffinity[gid] != 0)
         ]
 
+    # ----------------------------------------------------------- observation
+    def observe(self) -> MobileObservation:
+        """Build the backend-neutral observation bundle."""
+        return MobileObservation(
+            time=float(self.data.time),
+            base=self.base_pose(),
+            base_velocity=self.base_velocity(),
+            qpos=self.data.qpos.copy(),
+            qvel=self.data.qvel.copy(),
+            objects={name: self.object_pose(name) for name in self.config.objects},
+            ee={arm: self.ee_pose(arm) for arm in ("left", "right")},
+            gripper_width={arm: self.gripper_width(arm) for arm in ("left", "right")},
+            contacts=self.contacts(),
+        )
+
     # --------------------------------------------------------------- reset
-    def reset(self) -> None:
+    def reset(self) -> MobileObservation:
         mujoco.mj_resetData(self.model, self.data)
         self.conveyor_speeds = {name: c.speed_m_s for name, c in self.config.conveyors.items()}
         self._conveyor_phase = {name: 0.0 for name in self.config.conveyors}
@@ -778,6 +809,7 @@ class MobileDualPandaEnv:
         mujoco.mj_forward(self.model, self.data)
         self.data.ctrl[:] = self.gravity_compensation()
         mujoco.mj_forward(self.model, self.data)
+        return self.observe()
 
     # ----------------------------------------------------------- base state
     def base_pose(self) -> BasePose:
@@ -1013,6 +1045,10 @@ class MobileDualPandaEnv:
     # -------------------------------------------------------------- snapshot
     def state_hash(self) -> str:
         return compute_state_hash(self.model, self.data, xml_hash=self.xml_hash)
+
+    def state_id(self) -> str:
+        """Backend-neutral alias used by the harness protocol."""
+        return self.state_hash()
 
     def snapshot(self) -> StateSnapshot:
         return make_snapshot(self.model, self.data, xml_hash=self.xml_hash)

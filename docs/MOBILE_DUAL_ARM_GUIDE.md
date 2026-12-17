@@ -59,11 +59,11 @@
 
 ```bash
 # 运行移动双臂专项自动化测试（12 项全流程物理 + AST 解耦 + 异常重规划测试）
-/home/xiaomeng/anaconda3/bin/python -m pytest tests/test_mobile_dual_arm.py -v
+python3 -m pytest tests/test_mobile_dual_arm.py -v
 
-# 运行全仓库回归测试（原有 89 项 + 新增 12 项 = 101 项）
-/home/xiaomeng/anaconda3/bin/python -m pytest -q
+# 运行全仓库回归测试（124 项）
+python3 -m pytest -q
 
 # 一键重新渲染全部 4 个演示 MP4 视频与定量分析图表
-MUJOCO_GL=egl /home/xiaomeng/anaconda3/bin/python scripts/render_mobile_demos.py --mode all
+MUJOCO_GL=egl python3 scripts/render_mobile_demos.py --mode all
 ```

@@ -55,6 +55,7 @@ def validate_l25_semantic(
     limits: GlobalLimits,
     scene: SceneConfig,
     *,
+    env: DualPandaEnv | None = None,
     target_object: str | None = None,
     seed: int = 0,
 ) -> L25Result:
@@ -64,7 +65,7 @@ def validate_l25_semantic(
         return L25Result(False, reason="frame_check_failed", frame_ok=False)
 
     target_obj = target_object or ("tray" if compiled.skill.arms.mode == "both" else "box")
-    isolated_env = DualPandaEnv(config)
+    isolated_env = env if env is not None else DualPandaEnv(config)
     start_pose, goal_pose = apply_scene_perturbation(
         isolated_env, scene, ScenePerturbation(seed=seed), target_object=target_obj
     )

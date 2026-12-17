@@ -10,16 +10,19 @@ from __future__ import annotations
 from dataclasses import asdict, dataclass, is_dataclass
 import json
 import math
+from pathlib import Path
 import time
 from typing import Any
 
 import numpy as np
 
 from ..config import GlobalLimits, SceneConfig
-from ..environment.dual_panda import DualPandaConfig, DualPandaEnv, Pose
-from ..execution.executor import SkillExecutor
-from ..execution.primitives import PrimitiveRunner
+from ..environment.geometry import Pose
+from ..execution.executor import ExecutionResult, SkillExecutor
+from ..harness.protocols import MonitorFactory, RobotHarness, ValidationTwinFactory
+from ..harness.receipt import HarnessStop, HarnessSupervisor, write_receipt
 from ..planning.symbolic.domain import SymbolicPlanStep, build_pddlstream_inputs
+from ..planning.symbolic.reachability import FailureEvidence
 from ..planning.tamp.pddlstream_bridge import StreamTracker, build_default_stream_map, solve_tamp
 from ..safety.monitor import SafetyMonitor
 from ..skills.compiler import CompileError, CompiledSkill, StaticCompiler
@@ -96,14 +99,21 @@ class AgentTools:
 
     def __init__(
         self,
-        env: DualPandaEnv,
+        harness: RobotHarness,
         wm: WorldModel,
         limits: GlobalLimits,
         scene: SceneConfig,
-        config: DualPandaConfig,
         compiler: StaticCompiler,
         registry: SkillRegistry,
         *,
+        monitor_factory: MonitorFactory = SafetyMonitor,
+        validation_twin_factory: ValidationTwinFactory | None = None,
+        enable_vision: bool = False,
+        vision_dir: str | Path | None = None,
+        execution_deadline_s: float = 120.0,
+        max_callback_gap_s: float = 1.0,
+        receipt_dir: str | Path | None = None,
+        run_id: str | None = None,
         target_object: str = "tray",
         goal_region: str = "target_region",
         include_bimanual: bool = False,
@@ -114,11 +124,32 @@ class AgentTools:
         seed: int = 42,
     ):
         assert_agent_path_safe(registry.root)
-        self.env = env
+        self.harness = harness
+        # Compatibility alias: AgentLoop and several tests read tools.env.
+        self.env = harness.observation
         self.wm = wm
         self.limits = limits
         self.scene = scene
-        self.config = config
+        self.config = harness.config
+        self.monitor_factory = monitor_factory
+        self.validation_twin_factory = validation_twin_factory
+        self.execution_deadline_s = float(execution_deadline_s)
+        self.max_callback_gap_s = float(max_callback_gap_s)
+        self.receipt_dir = Path(receipt_dir) if receipt_dir is not None else None
+        self.run_id = run_id or time.strftime("exec_%Y%m%d_%H%M%S")
+        self.last_receipt: Any | None = None
+        self.vision = getattr(harness, "vision", None)
+        if enable_vision and self.vision is None:
+            raise ValueError(
+                "enable_vision=True requires a harness with a vision capability"
+            )
+        self.include_vision = bool(enable_vision)
+        self.vision_dir = (
+            Path(vision_dir)
+            if vision_dir is not None
+            else registry.root.parent / "observations"
+        )
+        self._vision_counter = 0
         self.compiler = compiler
         self.registry = registry
         self.target_object = target_object
@@ -271,17 +302,58 @@ class AgentTools:
     def execute_plan(self) -> dict[str, Any]:
         if not self.last_plan:
             return {"ok": False, "error": "no plan; call plan_task first"}
-        monitor = SafetyMonitor(self.limits)
-        runner = PrimitiveRunner(self.env, self.wm, self.limits, monitor)
+        monitor = self.monitor_factory(self.limits)
+        state_before = self.env.state_hash()
+        supervisor = HarnessSupervisor(
+            monitor,
+            deadline_s=self.execution_deadline_s,
+            max_callback_gap_s=self.max_callback_gap_s,
+        )
+        supervisor.begin(
+            self.last_plan,
+            run_id=self.run_id,
+            state_id_before=self.env.state_id(),
+        )
+        runner = self.harness.make_executor(
+            self.wm, monitor, step_callback=supervisor.step
+        )
         executor = SkillExecutor(runner, self.wm)
         compiled = {c.skill.name: c for c in self._compiled_registered()}
-        state_before = self.env.state_hash()
-        result = executor.execute_plan(
-            self.last_plan,
-            domain_version=self.registry.domain_version,
-            compiled_skills=compiled,
-            current_domain_version_fn=lambda: self.registry.domain_version,
-        )
+        try:
+            result = executor.execute_plan(
+                self.last_plan,
+                domain_version=self.registry.domain_version,
+                compiled_skills=compiled,
+                current_domain_version_fn=lambda: self.registry.domain_version,
+            )
+        except HarnessStop as exc:
+            # Fail-closed: bring the robot to a coordinated stop before
+            # recording the receipt.  This is a simulation stop; a hardware
+            # backend still needs an independent physical e-stop.
+            monitor.execute_coordinated_stop(self.env)
+            result = ExecutionResult(
+                success=False,
+                steps_executed=0,
+                per_step=[],
+                replan_required=False,
+                failure=FailureEvidence(
+                    source="harness_supervisor",
+                    type="safety_stop",
+                    scope={"stage": "execute_plan"},
+                    step={
+                        "index": None,
+                        "action": None,
+                        "primitive": supervisor.last_primitive,
+                    },
+                    measured={"callbacks": supervisor.callback_count},
+                    evidence_strength="measured",
+                    domain_note=str(exc),
+                ),
+            )
+        receipt = supervisor.finish(result, state_id_after=self.env.state_id())
+        self.last_receipt = receipt
+        if self.receipt_dir is not None:
+            write_receipt(receipt, self.receipt_dir)
         self.last_execution = result
         if result.failure is not None:
             self.last_failure = result.failure.to_dict()
@@ -296,6 +368,8 @@ class AgentTools:
             "state_hash_before": state_before,
             "state_hash_after": self.env.state_hash(),
             "safety_stop_count": int(monitor.safety_stop_count),
+            "receipt": receipt.to_dict(),
+            "decision": receipt.decision,
         }
 
     # -------------------------------------------------------------- diagnosis
@@ -342,6 +416,12 @@ class AgentTools:
         }
 
     # ------------------------------------------------------------- validation
+    def _validation_env(self) -> Any | None:
+        """Fresh isolated twin for L1–L3; ``None`` keeps each validator's own env."""
+        if self.validation_twin_factory is None:
+            return None
+        return self.validation_twin_factory().observation
+
     def _start_goal(self, skill: SkillSpec) -> tuple[Pose, Pose]:
         start = self.env.object_pose(self.target_object)
         if self.wm.region is not None:
@@ -390,7 +470,7 @@ class AgentTools:
                 return True
             if level == "L1":
                 res = validate_l1_geometry(
-                    skill, self.env, self.wm, self.limits, self.scene,
+                    skill, self._validation_env() or self.env, self.wm, self.limits, self.scene,
                     start_pose=start, goal_pose=goal, seed=self.seed,
                 )
                 results["L1"] = _jsonable(asdict(res))
@@ -398,6 +478,7 @@ class AgentTools:
             if level == "L2":
                 res = validate_l2_rollout(
                     compiled, self.config, self.limits, self.scene,
+                    env=self._validation_env(),
                     perturbation=ScenePerturbation(seed=self.seed),
                     use_tamp=True, check_end_in_region=True,
                 )
@@ -405,7 +486,8 @@ class AgentTools:
                 return bool(res.passed)
             if level == "L2.5":
                 res = validate_l25_semantic(
-                    compiled, self.config, self.limits, self.scene, seed=self.seed
+                    compiled, self.config, self.limits, self.scene,
+                    env=self._validation_env(), seed=self.seed,
                 )
                 results["L2.5"] = _jsonable(asdict(res))
                 return bool(res.passed)
@@ -417,6 +499,7 @@ class AgentTools:
                     seed=self.seed,
                     target_object=self.target_object,
                     use_tamp=False,
+                    env=self._validation_env(),
                 )
                 results["L3-feedback"] = _jsonable(asdict(res))
                 return bool(res.passed)
@@ -429,6 +512,7 @@ class AgentTools:
                     seed=self.seed,
                     target_object=self.target_object,
                     use_tamp=False,
+                    env=self._validation_env(),
                 )
                 results["L3-confirmation"] = _jsonable(asdict(res))
                 return bool(res.passed)
@@ -511,6 +595,70 @@ class AgentTools:
             "registered_domain_version": entry.registered_domain_version,
         }
 
+    # ---------------------------------------------------------------- vision
+    def observe_scene(self, camera: str = "overview") -> dict[str, Any]:
+        if not self.include_vision or self.vision is None:
+            return {"ok": False, "error": "vision is not enabled"}
+        try:
+            rgb = self.vision.render_rgb(camera)
+        except Exception as exc:  # headless / camera errors must reach the model
+            return {"ok": False, "error": f"render failed: {type(exc).__name__}: {exc}"}
+        self._vision_counter += 1
+        stamp = time.strftime("%Y%m%d_%H%M%S")
+        path = (
+            self.vision_dir
+            / f"{self.run_id}_{stamp}_{self._vision_counter:03d}_{camera}.ppm"
+        )
+        try:
+            self.vision.save_rgb(path, rgb)
+        except Exception as exc:
+            return {"ok": False, "error": f"save failed: {type(exc).__name__}: {exc}"}
+        return {
+            "ok": True,
+            "camera": camera,
+            "rgb_path": str(path),
+            "width": int(rgb.shape[1]),
+            "height": int(rgb.shape[0]),
+            "intrinsics": _jsonable(self.vision.intrinsics(camera)),
+            "extrinsics": _jsonable(self.vision.extrinsics(camera)),
+            "cameras": list(self.vision.camera_names),
+        }
+
+    def project_point(
+        self,
+        camera: str = "overview",
+        u: float | None = None,
+        v: float | None = None,
+        depth_m: float | None = None,
+        x: float | None = None,
+        y: float | None = None,
+        z: float | None = None,
+    ) -> dict[str, Any]:
+        if not self.include_vision or self.vision is None:
+            return {"ok": False, "error": "vision is not enabled"}
+        if (u is None) != (v is None):
+            return {"ok": False, "error": "provide both u and v"}
+        if u is not None and v is not None:
+            if depth_m is not None:
+                world = self.vision.unproject(camera, float(u), float(v), float(depth_m))
+                return {
+                    "ok": True,
+                    "mode": "unproject",
+                    "camera": camera,
+                    "world": world.tolist(),
+                    "depth_m": float(depth_m),
+                }
+            hit = self.vision.raycast(camera, float(u), float(v))
+            if hit is None:
+                return {"ok": False, "error": "ray did not hit geometry", "camera": camera}
+            return {"ok": True, "mode": "raycast", "camera": camera, **_jsonable(hit)}
+        if all(value is not None for value in (x, y, z)):
+            projected = self.vision.project(camera, [float(x), float(y), float(z)])
+            if projected is None:
+                return {"ok": False, "error": "point is behind the camera", "camera": camera}
+            return {"ok": True, "mode": "project", "camera": camera, **_jsonable(projected)}
+        return {"ok": False, "error": "provide (u,v[,depth_m]) or (x,y,z)"}
+
     # --------------------------------------------------------------- dispatch
     def dispatch(self, name: str, arguments: dict[str, Any] | None = None) -> dict[str, Any]:
         args = dict(arguments or {})
@@ -524,6 +672,9 @@ class AgentTools:
             "validate_skill": self.validate_skill,
             "register_skill": self.register_skill,
         }
+        if self.include_vision:
+            methods["observe_scene"] = self.observe_scene
+            methods["project_point"] = self.project_point
         fn = methods.get(name)
         if fn is None:
             return {"ok": False, "error": f"unknown tool {name!r}"}
@@ -535,8 +686,8 @@ class AgentTools:
             return {"ok": False, "error": f"{type(exc).__name__}: {exc}"}
 
 
-def tool_schemas() -> list[dict[str, Any]]:
-    return [
+def tool_schemas(*, include_vision: bool = False) -> list[dict[str, Any]]:
+    schemas = [
         {
             "type": "function",
             "function": {
@@ -642,3 +793,55 @@ def tool_schemas() -> list[dict[str, Any]]:
             },
         },
     ]
+    if include_vision:
+        schemas.extend(
+            [
+                {
+                    "type": "function",
+                    "function": {
+                        "name": "observe_scene",
+                        "description": (
+                            "Render an offscreen RGB image with a named free camera; "
+                            "returns the image path plus camera intrinsics/extrinsics."
+                        ),
+                        "parameters": {
+                            "type": "object",
+                            "properties": {
+                                "camera": {
+                                    "type": "string",
+                                    "description": "Camera name (default: overview).",
+                                }
+                            },
+                            "additionalProperties": False,
+                        },
+                    },
+                },
+                {
+                    "type": "function",
+                    "function": {
+                        "name": "project_point",
+                        "description": (
+                            "Project a world point to a pixel, or back-project a pixel "
+                            "to a metric world point via raycast (or explicit depth_m)."
+                        ),
+                        "parameters": {
+                            "type": "object",
+                            "properties": {
+                                "camera": {"type": "string"},
+                                "u": {"type": "number", "description": "Pixel column."},
+                                "v": {"type": "number", "description": "Pixel row."},
+                                "depth_m": {
+                                    "type": "number",
+                                    "description": "Optional forward depth for unprojection.",
+                                },
+                                "x": {"type": "number", "description": "World x."},
+                                "y": {"type": "number", "description": "World y."},
+                                "z": {"type": "number", "description": "World z."},
+                            },
+                            "additionalProperties": False,
+                        },
+                    },
+                },
+            ]
+        )
+    return schemas

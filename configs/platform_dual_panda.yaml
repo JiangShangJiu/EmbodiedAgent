@@ -1,5 +1,5 @@
 # 2 x Franka Panda on a table, facing each other.
-panda_xml: "/home/xiaomeng/mujoco/mujoco_menagerie/franka_emika_panda/panda.xml"
+panda_xml: "~/mujoco/mujoco_menagerie/franka_emika_panda/panda.xml"
 base_dx_m: 0.55
 base_z_m: 0.78
 table:

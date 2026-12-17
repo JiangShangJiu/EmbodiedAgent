@@ -12,6 +12,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 import hashlib
 import json
+import os
 from pathlib import Path
 from typing import Any
 
@@ -19,6 +20,7 @@ import mujoco
 import numpy as np
 import yaml
 
+from .geometry import ContactInfo, ObjectSpec, Pose
 from .state import (
     STATE_SPEC,
     StateSnapshot,
@@ -28,42 +30,17 @@ from .state import (
 )
 
 
-@dataclass(frozen=True)
-class Pose:
-    position: np.ndarray
-    quaternion: np.ndarray  # w, x, y, z
-
-    def copy(self) -> "Pose":
-        return Pose(self.position.copy(), self.quaternion.copy())
+DEFAULT_PANDA_XML = "~/mujoco/mujoco_menagerie/franka_emika_panda/panda.xml"
 
 
-@dataclass
-class ObjectSpec:
-    name: str
-    kind: str
-    size: tuple[float, ...]
-    mass_kg: float
-    friction: tuple[float, float, float]
-    pose: tuple[float, float, float]
-    quat: tuple[float, float, float, float]
-    handle_spacing_m: float | None = None
-    real_mass_kg: float | None = None
-
-    @classmethod
-    def from_dict(cls, name: str, d: dict[str, Any]) -> "ObjectSpec":
-        return cls(
-            name=name,
-            kind=str(d["kind"]),
-            size=tuple(float(v) for v in d["size"]),
-            mass_kg=float(d["mass_kg"]),
-            friction=tuple(float(v) for v in d.get("friction", (1.0, 0.005, 0.0001))),
-            pose=tuple(float(v) for v in d["pose"]),
-            quat=tuple(float(v) for v in d.get("quat", (1.0, 0.0, 0.0, 0.0))),
-            handle_spacing_m=(
-                float(d["handle_spacing_m"]) if "handle_spacing_m" in d else None
-            ),
-            real_mass_kg=float(d["real_mass_kg"]) if "real_mass_kg" in d else None,
-        )
+def resolve_panda_xml(raw: str | Path | None = None) -> Path:
+    """Resolve the Panda MJCF path from env overrides or a config value."""
+    if env_panda := os.environ.get("PANDA_XML"):
+        return Path(os.path.expandvars(env_panda)).expanduser()
+    if env_menagerie := os.environ.get("MUJOCO_MENAGERIE"):
+        return Path(os.path.expandvars(env_menagerie)).expanduser() / "franka_emika_panda" / "panda.xml"
+    value = str(raw) if raw is not None else DEFAULT_PANDA_XML
+    return Path(os.path.expandvars(value)).expanduser()
 
 
 @dataclass
@@ -89,7 +66,7 @@ class DualPandaConfig:
             d = yaml.safe_load(f)
         table = d.get("table", {})
         return cls(
-            panda_xml=Path(d["panda_xml"]).expanduser(),
+            panda_xml=resolve_panda_xml(d.get("panda_xml")),
             base_dx_m=float(d.get("base_dx_m", 0.55)),
             base_z_m=float(d.get("base_z_m", 0.78)),
             table_pos=tuple(float(v) for v in table.get("pos", (0.0, 0.0, 0.72))),
@@ -101,16 +78,6 @@ class DualPandaConfig:
             gripper_force_scale=float(d.get("gripper_force_scale", 1.0)),
             objects={k: ObjectSpec.from_dict(k, v) for k, v in d.get("objects", {}).items()},
         )
-
-
-@dataclass(frozen=True)
-class ContactInfo:
-    geom1: str
-    geom2: str
-    body1: str
-    body2: str
-    dist: float
-    force: np.ndarray  # 6D contact-frame force
 
 
 @dataclass
@@ -563,6 +530,14 @@ class DualPandaEnv:
     # -------------------------------------------------------------- snapshot
     def state_hash(self) -> str:
         return compute_state_hash(self.model, self.data, xml_hash=self.xml_hash)
+
+    def state_id(self) -> str:
+        """Backend-neutral alias used by the harness protocol.
+
+        In simulation the identity is the full integration-state hash, so
+        existing audit/replay semantics are unchanged.
+        """
+        return self.state_hash()
 
     def snapshot(self) -> StateSnapshot:
         return make_snapshot(self.model, self.data, xml_hash=self.xml_hash)

@@ -36,6 +36,8 @@ from embodied_agent.agent import (  # noqa: E402
 from embodied_agent.agent.isolation import ISOLATED_ENV_VAR  # noqa: E402
 from embodied_agent.config import GlobalLimits, SceneConfig  # noqa: E402
 from embodied_agent.environment.dual_panda import DualPandaConfig, DualPandaEnv  # noqa: E402
+from embodied_agent.harness.mujoco import MujocoHarness  # noqa: E402
+from embodied_agent.harness.vision import MujocoVision  # noqa: E402
 from embodied_agent.skills.compiler import StaticCompiler  # noqa: E402
 from embodied_agent.skills.loader import load_skill  # noqa: E402
 from embodied_agent.skills.registry import SkillRegistry  # noqa: E402
@@ -60,14 +62,18 @@ def _build_tools(args: argparse.Namespace, run_dir: Path) -> AgentTools:
     wm = WorldModel(env, limits, region=scene.target_region)
     compiler = StaticCompiler(limits, SAMPLER_CATALOG)
     registry = SkillRegistry(run_dir / "registry")
+    vision = MujocoVision(env) if args.enable_vision else None
     return AgentTools(
-        env,
+        MujocoHarness(env, limits, vision=vision),
         wm,
         limits,
         scene,
-        cfg,
         compiler,
         registry,
+        receipt_dir=run_dir / "audit",
+        run_id=run_dir.name,
+        enable_vision=args.enable_vision,
+        vision_dir=run_dir / "observations",
         target_object="tray",
         goal_region="target_region",
         include_bimanual=False,
@@ -119,6 +125,7 @@ def main() -> int:
     parser.add_argument("--runs", type=int, default=1)
     parser.add_argument("--mock", action="store_true")
     parser.add_argument("--fast", action="store_true")
+    parser.add_argument("--enable-vision", action="store_true")
     parser.add_argument("--model", default="deepseek-flash")
     parser.add_argument("--thinking", choices=("enabled", "disabled"), default="disabled")
     parser.add_argument("--reasoning-effort", default=None)

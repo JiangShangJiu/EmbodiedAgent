@@ -58,7 +58,13 @@ skills, sealed ablation/holdout splits, and the T2 hold-and-insert extension.
   $p=1.526 \times 10^{-5}$) complete with McNemar/Holm correction and
   reproduction bundle (`artifacts/repro_bundle/`).  See
   [`docs/EVALUATION.md`](docs/EVALUATION.md) §8–§10 and [`artifacts/ablation_summary.json`](artifacts/ablation_summary.json).
-- **89 tests** pass across M1–M7.
+- **Harness layer (Phase 1–5)**: backend-neutral `RobotObservation` /
+  `PrimitiveExecutor` / `RobotHarness` protocols with a MuJoCo implementation;
+  per-execution `ExecutionReceipt` plus a wall-clock/liveness supervisor;
+  opt-in fixed-camera RGB, projection and raycast tools (`--enable-vision`);
+  and a clean-room ROSClaw guarded-action adapter contract (not live-verified;
+  no dual-Panda body yet).  See `src/embodied_agent/harness/`.
+- **124 tests** pass across M1–M7 and the harness layer.
 - **Showcase videos & figures**: [`artifacts/showcase_m1_m7.mp4`](artifacts/showcase_m1_m7.mp4)
   (M2 push Oracle + T1 M6 Release + T1 No-Coordination slip failure + T1 single-arm
   failure + T2 insertion), individual MP4 clips under [`artifacts/`](artifacts/README.md),
@@ -85,7 +91,8 @@ skills, sealed ablation/holdout splits, and the T2 hold-and-insert extension.
 
 ```bash
 python3 -m pip install -e ".[dev]"     # optional editable install
-PYTHONPATH=src python3 -m pytest -q    # 89 tests
+export MUJOCO_MENAGERIE=/path/to/mujoco_menagerie  # optional; defaults to ~/mujoco/mujoco_menagerie
+PYTHONPATH=src python3 -m pytest -q    # 124 tests
 PYTHONPATH=src python3 scripts/smoke_m1.py
 
 # M5 Oracle acceptance (feedback 10 + SPRT confirmation, max 100)
@@ -160,4 +167,6 @@ force/friction recalibration.
 2026-11-29, after M4 code completion; the manifest records this deviation.
 M6 must not read it; M7 runs it once and logs access.
 
-**Not implemented yet.** Vision, real hardware, VLA/RL, full dynamic HQP.
+**Not implemented yet.** Real hardware, VLA/RL, full dynamic HQP. Vision is
+opt-in (`--enable-vision`) and provides fixed-camera RGB plus geometric
+projection/raycast, not a learned perception stack.

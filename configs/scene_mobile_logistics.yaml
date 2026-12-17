@@ -4,7 +4,7 @@ scene_id: mobile_logistics
 base_bounds_xy: [-2.6, 2.6, -2.2, 2.2]
 
 robot:
-  panda_xml: "/home/xiaomeng/mujoco/mujoco_menagerie/franka_emika_panda/panda.xml"
+  panda_xml: "~/mujoco/mujoco_menagerie/franka_emika_panda/panda.xml"
   base_start: [-0.25, -0.70, 0.0]
   base_footprint_half_xy: [0.32, 0.29]
   left_mount_pos: [0.08, 0.25, 0.78]

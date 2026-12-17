@@ -95,6 +95,13 @@ flowchart LR
 - 技能生成阶段用 `bwrap --tmpfs` 在挂载命名空间中隐藏 `benchmarks/oracle_skills/` 与 `benchmarks/holdout/`
 - 复现包 `artifacts/repro_bundle/` 记录版本、commit、配置/数据 SHA256、随机种子、提示词与工具 Schema 哈希、日志 Schema
 
+### 3.4 机器人 Harness 层
+
+- `RobotObservation` / `PrimitiveExecutor` / `RobotHarness` 协议，MuJoCo 为首个后端；`AgentTools` 不再内联构造执行器。
+- 每次 `execute_plan` 生成 `ExecutionReceipt`（ALLOW / MODIFY / BLOCK / REQUIRE_HUMAN_CONFIRMATION），含 `state_id`、`safety_status`、deadline 与停止原因，写入 `<run>/audit/receipts.jsonl`。
+- 可选视觉：`--enable-vision` 注册 `observe_scene` / `project_point`，提供固定自由相机 RGB（PPM）、几何投影与 `mj_ray` 反投影。
+- ROSClaw 南向为契约适配层（`request_guarded_action`），未做真机验证；缺 dual-Panda body，且 MuJoCo 版本与主仓库冲突，需要独立进程/venv。
+
 ---
 
 ## 4. 任务场景
@@ -214,8 +221,9 @@ flowchart LR
 ### 常用命令
 
 ```bash
-# 安装与测试（89 个测试）
+# 安装与测试（124 个测试）
 python3 -m pip install -e ".[dev]"
+export MUJOCO_MENAGERIE=/path/to/mujoco_menagerie  # 可选；默认 ~/mujoco/mujoco_menagerie
 PYTHONPATH=src python3 -m pytest -q
 PYTHONPATH=src python3 scripts/smoke_m1.py
 
@@ -273,7 +281,7 @@ EmbodiedAgent/
 │   ├── ablation/         # 封印消融集
 │   └── diagnosis_corpus.jsonl
 ├── scripts/              # 评测、生成、渲染、绘图、复现包
-├── tests/                # 89 个测试
+├── tests/                # 124 个测试
 ├── artifacts/            # 结果 JSON、视频、图表、复现包
 ├── docs/
 │   ├── EVALUATION.md     # 预注册评测协议与全部结果
@@ -289,6 +297,6 @@ EmbodiedAgent/
 - **夹爪力代理**：Menagerie Panda 夹爪约 1.25 N/指，远低于真实 Franka Hand（30–70 N），因此 T1 使用 **0.5 kg 托盘代理**（真实设计 4.5 kg）；T2 使用 80 g 容器、90 mm 销钉，并仅在 T2 配置中将夹爪力放大 8 倍。上真机需重新标定夹爪力与摩擦。
 - **规划语义**：v1 只支持原子双臂 macro-action，不声称支持双臂独立并行调度。
 - **流程偏差**：留出集在 M4 代码完成后生成并封印（manifest 已记录）；修复滑移遥测与无协调控制律后进行过一次验证复用，均记录在访问日志中。
-- **未实现**：视觉、真机、VLA/RL、完整动态 HQP。
+- **未实现**：真机、VLA/RL、完整动态 HQP。视觉为可选（`--enable-vision`）的固定相机 RGB + 几何投影/射线反投影通道，不是学习式感知栈。
 
 详细协议与统计见 [`docs/EVALUATION.md`](docs/EVALUATION.md)，设计细节与里程碑见 [`TASKS.md`](TASKS.md)。

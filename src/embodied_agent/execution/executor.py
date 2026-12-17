@@ -8,13 +8,14 @@ from typing import Any
 import numpy as np
 
 from ..environment.dual_panda import Pose
+from ..harness.protocols import PrimitiveExecutor
 from ..planning.motion.dual_arm_ik import FINGERTIP_OFFSET_Z, hand_pose_from_grasp_pose
 from ..planning.motion.dual_arm_motion import ArmTrajectory, DualArmTrajectory, plan_dual_arm_carry_trajectory
 from ..planning.symbolic.domain import SymbolicPlanStep
 from ..planning.symbolic.reachability import FailureEvidence
 from ..skills.compiler import CompiledSkill
 from ..world_model.predicates import WorldModel, _q_normalize, _q_rotate, relative_pose
-from .primitives import PrimitiveResult, PrimitiveRunner
+from .primitives import PrimitiveResult
 
 
 def eval_expr_ast(expr: Any, bindings: dict[str, Any], wm: WorldModel) -> Any:
@@ -93,7 +94,7 @@ class ExecutionResult:
 class SkillExecutor:
     """Executes TAMP macro-action plans and monitors action-boundary effects."""
 
-    def __init__(self, runner: PrimitiveRunner, wm: WorldModel):
+    def __init__(self, runner: PrimitiveExecutor, wm: WorldModel):
         self.runner = runner
         self.wm = wm
 

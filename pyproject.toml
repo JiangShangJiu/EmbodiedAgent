@@ -14,6 +14,7 @@ dependencies = [
   "pydantic>=2.10",
   "jsonschema>=4.23",
   "scipy>=1.11",
+  "daqp>=0.5",
 ]
 
 [project.optional-dependencies]

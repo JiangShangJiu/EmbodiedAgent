@@ -96,12 +96,22 @@ class AgentLoop:
             state_hash_start=self.tools.env.state_hash(),
             domain_version_start=self.tools.registry.domain_version,
         )
+        system_text = system_prompt or build_system_prompt()
+        if getattr(self.tools, "include_vision", False):
+            system_text += (
+                "\n\nVISION (opt-in)\n"
+                "observe_scene renders an offscreen RGB image and returns its path plus "
+                "camera intrinsics/extrinsics. project_point projects a world (x,y,z) "
+                "to a pixel, or back-projects a pixel to a metric world point by "
+                "raycast (or explicit depth_m). Vision is observation only: skill "
+                "admission still goes through DSL v2 + L0–L3, and execution through TAMP.\n"
+            )
         messages: list[dict[str, Any]] = [
-            {"role": "system", "content": system_prompt or build_system_prompt()},
+            {"role": "system", "content": system_text},
             {"role": "user", "content": task_message},
         ]
         result.messages = messages
-        schemas = tool_schemas()
+        schemas = tool_schemas(include_vision=bool(getattr(self.tools, "include_vision", False)))
         self._log({"event": "start", "task": task_message, "tools": [s["function"]["name"] for s in schemas]})
 
         final_text = ""

@@ -108,6 +108,7 @@ def validate_l3_distribution(
     min_pass_rate: float = 0.80,
     target_object: str | None = None,
     use_tamp: bool = False,
+    env: DualPandaEnv | None = None,
 ) -> L3Result:
     """Validate skill across perturbed scenes cleanly separated into feedback vs confirmation."""
     t0 = time.perf_counter()
@@ -116,7 +117,7 @@ def validate_l3_distribution(
 
     target_n = n_feedback if mode == "feedback" else max_confirmation
     perturbations = generate_perturbations(target_n, seed=seed, split=mode, scene=scene)
-    isolated_env = DualPandaEnv(config)
+    isolated_env = env if env is not None else DualPandaEnv(config)
 
     has_release = any(c.primitive == "Release" for c in compiled.skill.execution)
     check_region = bool(

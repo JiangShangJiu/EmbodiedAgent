@@ -15,7 +15,8 @@ from embodied_agent.agent.isolation import (
 )
 from embodied_agent.agent.tools import AgentTools
 from embodied_agent.config import GlobalLimits, SceneConfig
-from embodied_agent.environment.dual_panda import DualPandaConfig, DualPandaEnv
+from embodied_agent.environment.dual_panda import DualPandaEnv
+from embodied_agent.harness.mujoco import MujocoHarness
 from embodied_agent.skills.compiler import StaticCompiler
 from embodied_agent.skills.loader import load_skill
 from embodied_agent.skills.registry import SkillRegistry
@@ -49,26 +50,24 @@ def test_agent_tools_rejects_oracle_registry_and_yaml_references(
     scene: SceneConfig,
     compiler: StaticCompiler,
 ) -> None:
-    cfg = DualPandaConfig.from_yaml(ROOT / "configs" / "platform_dual_panda.yaml")
     wm = WorldModel(fresh_env, limits, region=scene.target_region)
+    harness = MujocoHarness(fresh_env, limits)
 
     with pytest.raises(OracleIsolationError):
         AgentTools(
-            fresh_env,
+            harness,
             wm,
             limits,
             scene,
-            cfg,
             compiler,
             SkillRegistry(ORACLE_DIR / "sneaky_reg"),
         )
 
     tools = AgentTools(
-        fresh_env,
+        harness,
         wm,
         limits,
         scene,
-        cfg,
         compiler,
         SkillRegistry(tmp_path / "reg"),
     )

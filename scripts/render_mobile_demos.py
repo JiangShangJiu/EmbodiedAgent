@@ -19,7 +19,7 @@ Deliverables generated in ``artifacts/mobile_dual_arm/``:
   6. ``execution_report.json``                — Machine-readable metrics & generated TAMP plans.
 
 Usage:
-    MUJOCO_GL=egl /home/xiaomeng/anaconda3/bin/python scripts/render_mobile_demos.py --mode all
+    MUJOCO_GL=egl python3 scripts/render_mobile_demos.py --mode all
 """
 
 from __future__ import annotations
